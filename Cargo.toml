@@ -1,0 +1,106 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/kalgateway-core",
+  "crates/kalgateway-store",
+  "crates/kalgateway-crypto",
+  "crates/kalgateway-obs",
+  "crates/kalgateway-runtime",
+  "crates/kalgateway-router",
+  "crates/kalgateway-usage",
+  "crates/kalgateway-limits",
+  "crates/kalgateway-guard",
+  "crates/kalgateway-plugins",
+  "crates/kalgateway-cache",
+  "crates/kalgateway-provider",
+  "crates/kalgateway-proxy",
+  "crates/kalgateway-admin",
+  "crates/kalgateway-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Kashi KS"]
+
+[workspace.dependencies]
+kalgateway-core = { path = "crates/kalgateway-core", version = "0.1.0" }
+kalgateway-store = { path = "crates/kalgateway-store", version = "0.1.0" }
+kalgateway-obs = { path = "crates/kalgateway-obs", version = "0.1.0" }
+kalgateway-crypto = { path = "crates/kalgateway-crypto", version = "0.1.0" }
+kalgateway-runtime = { path = "crates/kalgateway-runtime", version = "0.1.0" }
+kalgateway-router = { path = "crates/kalgateway-router", version = "0.1.0" }
+kalgateway-usage = { path = "crates/kalgateway-usage", version = "0.1.0" }
+kalgateway-limits = { path = "crates/kalgateway-limits", version = "0.1.0" }
+kalgateway-guard = { path = "crates/kalgateway-guard", version = "0.1.0" }
+kalgateway-plugins = { path = "crates/kalgateway-plugins", version = "0.1.0" }
+kalgateway-cache = { path = "crates/kalgateway-cache", version = "0.1.0" }
+kalgateway-provider = { path = "crates/kalgateway-provider", version = "0.1.0" }
+kalgateway-proxy = { path = "crates/kalgateway-proxy", version = "0.1.0" }
+kalgateway-admin = { path = "crates/kalgateway-admin", version = "0.1.0" }
+
+aes-gcm = "0.10"
+anyhow = "1"
+argon2 = "0.5"
+arc-swap = "1.9"
+base64 = "0.22"
+bytes = "1"
+async-trait = "0.1"
+axum = "0.8"
+jiff = "1"
+futures-util = "0.3"
+getrandom = "0.4"
+hex = "0.4"
+clap = { version = "4", features = ["derive"] }
+prometheus-client = "0.26"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls", "http2"] }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync"] }
+tonic = { version = "0.14", default-features = false }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "registry"] }
+tracing-opentelemetry = "0.34"
+opentelemetry = { version = "0.33", default-features = false, features = ["trace", "logs"] }
+opentelemetry-appender-tracing = { version = "0.33", default-features = false }
+opentelemetry_sdk = { version = "0.33", default-features = false, features = [
+  "trace",
+  "logs",
+  "rt-tokio",
+  # Batch processors that run on the gateway runtime; their own threads have no
+  # reactor for the HTTP or gRPC client the exporters use.
+  "experimental_async_runtime",
+  "experimental_trace_batch_span_processor_with_async_runtime",
+  "experimental_logs_batch_log_processor_with_async_runtime",
+] }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = [
+  "trace",
+  "logs",
+  "grpc-tonic",
+  "tls-ring",
+  "tls-webpki-roots",
+  "http-proto",
+  # The workspace reqwest already builds with rustls, so no TLS feature is needed here.
+  "reqwest-client",
+] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+
+tempfile = "3"
+
+# Benchmarks. The default features pull in plotters and the system font
+# libraries it needs; the text report is what this repository uses.
+criterion = { version = "0.5", default-features = false, features = [
+  "cargo_bench_support",
+  "async_tokio",
+] }
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"

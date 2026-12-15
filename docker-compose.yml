@@ -1,0 +1,157 @@
+# KalGateway, deployed as one database, two gateways and a TLS proxy in front of them.
+#
+#   docker compose up -d                 the deployment on its own
+#   python3 scripts/deploy-tests.py      the same topology, asserted
+#
+# Supply the master key and either named credentials or the legacy admin token.
+#
+#   KALGATEWAY_MASTER_KEY    32 bytes of hex, for example `openssl rand -hex 32`
+#   KALGATEWAY_ADMIN_TOKEN   optional legacy administrator credential
+#   KALGATEWAY_CONTROL_ADMIN and KALGATEWAY_CONTROL_VIEWER are available to deploy/gateway.yaml
+#
+# The gateway image defaults to kalgateway:smoke; build it with
+# `docker build -t kalgateway:smoke .` or set KALGATEWAY_IMAGE.
+name: kalgateway-deploy
+
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME}-net
+
+volumes:
+  db-data:
+  caddy-data:
+
+services:
+  # The database. Every gateway in this topology shares it, which is what makes
+  # a caller key, a model or a policy written through one gateway live on the
+  # other one.
+  db:
+    image: ghcr.io/tursodatabase/libsql-server:latest
+    environment:
+      SQLD_NODE: primary
+    volumes:
+      - db-data:/var/lib/sqld
+    healthcheck:
+      # The image carries no HTTP client, so the check talks to /health over a
+      # bash socket.
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -t 5 -r status <&3
+          [[ $$status == *200* ]]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+
+  gateway-a:
+    image: ${KALGATEWAY_IMAGE:-kalgateway:smoke}
+    command: ["--config", "/etc/kalgateway/gateway.yaml"]
+    environment:
+      KALGATEWAY_MASTER_KEY: ${KALGATEWAY_MASTER_KEY:?set KALGATEWAY_MASTER_KEY to 64 hex characters}
+      KALGATEWAY_ADMIN_TOKEN: ${KALGATEWAY_ADMIN_TOKEN:-}
+      KALGATEWAY_CONTROL_ADMIN: ${KALGATEWAY_CONTROL_ADMIN:-}
+      KALGATEWAY_CONTROL_VIEWER: ${KALGATEWAY_CONTROL_VIEWER:-}
+    volumes:
+      - ./deploy/gateway.yaml:/etc/kalgateway/gateway.yaml:ro
+    ports:
+      # Loopback only, so the control and metrics listeners are reachable from
+      # this machine and nowhere else. On a real network, publish the proxy
+      # port and leave the other two inside the compose network.
+      - "127.0.0.1:18000:8000"
+      - "127.0.0.1:18001:8001"
+      - "127.0.0.1:19100:9100"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8000
+          printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -t 5 -r status <&3
+          [[ $$status == *200* ]]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    # Shutdown writes whatever is still in the usage queue and waits for the
+    # store, so give it more than the ten seconds Docker allows by default.
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  gateway-b:
+    image: ${KALGATEWAY_IMAGE:-kalgateway:smoke}
+    command: ["--config", "/etc/kalgateway/gateway.yaml"]
+    environment:
+      # The same master key on every gateway: a secret sealed by one is opened
+      # by the next.
+      KALGATEWAY_MASTER_KEY: ${KALGATEWAY_MASTER_KEY:?set KALGATEWAY_MASTER_KEY to 64 hex characters}
+      KALGATEWAY_ADMIN_TOKEN: ${KALGATEWAY_ADMIN_TOKEN:-}
+      KALGATEWAY_CONTROL_ADMIN: ${KALGATEWAY_CONTROL_ADMIN:-}
+      KALGATEWAY_CONTROL_VIEWER: ${KALGATEWAY_CONTROL_VIEWER:-}
+    volumes:
+      - ./deploy/gateway.yaml:/etc/kalgateway/gateway.yaml:ro
+    ports:
+      - "127.0.0.1:18002:8000"
+      - "127.0.0.1:18003:8001"
+      - "127.0.0.1:19101:9100"
+    depends_on:
+      db:
+        condition: service_healthy
+      # One gateway brings the schema up to date; the second one then finds
+      # nothing to do instead of racing it.
+      gateway-a:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8000
+          printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -t 5 -r status <&3
+          [[ $$status == *200* ]]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # TLS in front of the gateways. Only the proxy listener is routed.
+  tls:
+    image: caddy:2-alpine
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "127.0.0.1:18443:443"
+    depends_on:
+      gateway-a:
+        condition: service_healthy
+      gateway-b:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # A stand-in for the model provider, the MCP server and the A2A agent the
+  # tests configure. It is not part of a deployment: the `test` profile keeps
+  # it out of `docker compose up`.
+  upstream:
+    profiles: ["test"]
+    image: python:3.13-slim
+    command: ["python3", "/app/upstreams.py"]
+    volumes:
+      - ./scripts/smoke/upstreams.py:/app/upstreams.py:ro
+    ports:
+      - "127.0.0.1:18080:8000"

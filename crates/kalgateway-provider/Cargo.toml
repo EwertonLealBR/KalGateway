@@ -1,0 +1,17 @@
+[package]
+name = "kalgateway-provider"
+description = "Upstream wire-format adapters for KalGateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+kalgateway-core.workspace = true
+
+async-trait.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

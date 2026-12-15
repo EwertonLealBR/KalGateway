@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="KalGateway request path and control plane">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0b0b0b"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="430" fill="#ffffff"/>
+  <text x="40" y="48" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="#0b0b0b">KalGateway</text>
+  <text x="40" y="72" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#656562">Configuration is read from memory. Budget reservations and batch ownership use the database.</text>
+
+  <g font-family="Inter, system-ui, sans-serif" font-size="14" fill="#0b0b0b">
+    <rect x="40" y="120" width="140" height="64" rx="6" fill="#ffffff" stroke="#dcdcd9"/>
+    <text x="110" y="157" text-anchor="middle">Clients</text>
+
+    <rect x="260" y="120" width="180" height="64" rx="6" fill="#e3f21b" stroke="#dcdcd9"/>
+    <text x="350" y="149" text-anchor="middle" font-weight="600">Proxy :8000</text>
+    <text x="350" y="168" text-anchor="middle" font-size="12" fill="#2b2b29">auth, resolve, relay</text>
+
+    <rect x="520" y="120" width="160" height="64" rx="6" fill="#ffffff" stroke="#dcdcd9"/>
+    <text x="600" y="149" text-anchor="middle">Adapter</text>
+    <text x="600" y="168" text-anchor="middle" font-size="12" fill="#2b2b29">wire format</text>
+
+    <rect x="760" y="120" width="120" height="64" rx="6" fill="#ffffff" stroke="#dcdcd9"/>
+    <text x="820" y="157" text-anchor="middle">Upstreams</text>
+
+    <rect x="260" y="290" width="180" height="64" rx="6" fill="#ffffff" stroke="#dcdcd9"/>
+    <text x="350" y="319" text-anchor="middle">Control API :8001</text>
+    <text x="350" y="338" text-anchor="middle" font-size="12" fill="#2b2b29">writes, audit</text>
+
+    <rect x="520" y="290" width="160" height="64" rx="6" fill="#ffffff" stroke="#dcdcd9"/>
+    <text x="600" y="319" text-anchor="middle">Turso database</text>
+    <text x="600" y="338" text-anchor="middle" font-size="12" fill="#2b2b29">resources, secrets</text>
+  </g>
+
+  <g stroke="#0b0b0b" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <line x1="180" y1="152" x2="258" y2="152"/>
+    <line x1="440" y1="152" x2="518" y2="152"/>
+    <line x1="680" y1="152" x2="758" y2="152"/>
+    <line x1="440" y1="322" x2="518" y2="322"/>
+  </g>
+
+  <path d="M600 290 L600 210 L350 210 L350 186" stroke="#0b0b0b" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="372" y="228" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#656562">poll revision, reload snapshot</text>
+
+  <text x="40" y="400" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#656562">Metrics :9100 · /livez · /readyz · /status/config</text>
+</svg>

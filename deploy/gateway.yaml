@@ -1,0 +1,32 @@
+# The bootstrap file every gateway in docker-compose.yml reads.
+#
+# Only where the database is and where the listeners bind live here. Models,
+# caller keys, policies and the sealed provider credentials live in the
+# database and are managed through the control API.
+log_level: info
+
+store:
+  url: "http://db:8080"
+  # The libSQL server in docker-compose.yml runs without authentication, and a
+  # remote URL still needs a non-empty token. When the database is
+  # authenticated, put its token here and keep this file out of the repository.
+  auth_token: "kalgateway-compose"
+
+proxy:
+  profile: balanced  # Choose high_throughput for larger upstream pools.
+  # access_log_every: 100
+  # prewarm_provider_keys: [local]
+  # upstreams:
+  #   local: {min: 2, initial: 8, max: 32, target_ms: 500, max_queue: 8, queue_ms: 50}
+  addr: "0.0.0.0:8000"
+  # Both replicas check one atomic minute window on the writable primary.
+  persistent_limits: true
+
+control:
+  # identities:
+  #   alex: {token_env: KALGATEWAY_CONTROL_ADMIN, role: admin}
+  #   sam: {token_env: KALGATEWAY_CONTROL_VIEWER, role: viewer}
+  addr: "0.0.0.0:8001"
+
+metrics:
+  addr: "0.0.0.0:9100"

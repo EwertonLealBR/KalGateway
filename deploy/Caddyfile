@@ -1,0 +1,12 @@
+# TLS in front of the gateways, as docker-compose.yml runs it.
+#
+# Only the proxy listener is routed: the control and metrics listeners are
+# never reachable through this proxy, whatever path a client asks for.
+#
+# `tls internal` issues the certificate from a certificate authority Caddy
+# keeps in the caddy-data volume, so this works without public DNS. Replace it
+# with a real certificate when the gateway answers on a public name.
+https://localhost {
+	tls internal
+	reverse_proxy gateway-a:8000 gateway-b:8000
+}

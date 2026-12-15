@@ -1,0 +1,188 @@
+{
+  "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "seconds": 4,
+  "delay_ms": 0,
+  "log_level": "info",
+  "tuning": null,
+  "shared_tuning": {
+    "upstreams": {
+      "loop": {
+        "min": 16,
+        "initial": 16,
+        "max": 16,
+        "target_ms": 1000,
+        "max_queue": 256,
+        "queue_ms": 3000
+      }
+    }
+  },
+  "rows": [
+    {
+      "elapsed_s": 4.01008275,
+      "errors": 0,
+      "max_us": 101645,
+      "ok": 129088,
+      "p50_us": 5456,
+      "p95_us": 23616,
+      "p999_us": 54870,
+      "p99_us": 36481,
+      "refused": 0,
+      "rps": 32190.856909374255,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "baseline",
+      "workload": "chat",
+      "ready_ms": 12.86083273589611,
+      "rest_kib": 14064,
+      "peak_kib": 33840,
+      "dropped": 0,
+      "cpu_us": 298.6384918679152,
+      "repeat": 1
+    },
+    {
+      "elapsed_s": 4.007913083,
+      "errors": 0,
+      "max_us": 10316,
+      "ok": 165050,
+      "p50_us": 5987,
+      "p95_us": 7697,
+      "p999_us": 8665,
+      "p99_us": 8234,
+      "refused": 0,
+      "rps": 41181.03276742142,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "candidate",
+      "workload": "chat",
+      "ready_ms": 16.160333063453436,
+      "rest_kib": 13968,
+      "peak_kib": 33184,
+      "dropped": 0,
+      "cpu_us": 98.36085346584808,
+      "repeat": 1
+    },
+    {
+      "elapsed_s": 4.009108916,
+      "errors": 0,
+      "max_us": 9839,
+      "ok": 161521,
+      "p50_us": 6248,
+      "p95_us": 7627,
+      "p999_us": 9070,
+      "p99_us": 8246,
+      "refused": 0,
+      "rps": 40288.50385066466,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "candidate",
+      "workload": "chat",
+      "ready_ms": 15.597958117723465,
+      "rest_kib": 13904,
+      "peak_kib": 32944,
+      "dropped": 0,
+      "cpu_us": 99.8835410902772,
+      "repeat": 2
+    },
+    {
+      "elapsed_s": 4.008898125,
+      "errors": 0,
+      "max_us": 96332,
+      "ok": 129707,
+      "p50_us": 5460,
+      "p95_us": 23279,
+      "p999_us": 54409,
+      "p99_us": 35975,
+      "refused": 0,
+      "rps": 32354.775790168027,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "baseline",
+      "workload": "chat",
+      "ready_ms": 16.07533311471343,
+      "rest_kib": 13936,
+      "peak_kib": 32992,
+      "dropped": 0,
+      "cpu_us": 310.55757808009196,
+      "repeat": 2
+    },
+    {
+      "elapsed_s": 4.008152666,
+      "errors": 0,
+      "max_us": 107780,
+      "ok": 131009,
+      "p50_us": 5440,
+      "p95_us": 22950,
+      "p999_us": 53630,
+      "p99_us": 35214,
+      "refused": 0,
+      "rps": 32685.63124137248,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "baseline",
+      "workload": "chat",
+      "ready_ms": 13.784917071461678,
+      "rest_kib": 13952,
+      "peak_kib": 32976,
+      "dropped": 0,
+      "cpu_us": 317.7337471637691,
+      "repeat": 3
+    },
+    {
+      "elapsed_s": 4.00861975,
+      "errors": 0,
+      "max_us": 10107,
+      "ok": 161959,
+      "p50_us": 6318,
+      "p95_us": 7274,
+      "p999_us": 8767,
+      "p99_us": 7693,
+      "refused": 0,
+      "rps": 40402.68473955405,
+      "workers": 256,
+      "access_logs_dropped": 0,
+      "build": "candidate",
+      "workload": "chat",
+      "ready_ms": 15.287917107343674,
+      "rest_kib": 13952,
+      "peak_kib": 33376,
+      "dropped": 0,
+      "cpu_us": 100.6593865799775,
+      "repeat": 3
+    }
+  ],
+  "cooldown": 0,
+  "repeats": 3,
+  "levels": [
+    256
+  ],
+  "workloads": [
+    "chat"
+  ],
+  "complete": true,
+  "sha256": {
+    "baseline": "0b2021ce48d73fbf68dcc07bc4c62dcaf7688c61ab8e3d1ae242a59b0d1582ac",
+    "candidate": "b5500135669f4bc745a818ebb13fdf19de13d8f8841566ebb73b2623fbcfc8ae",
+    "driver": "fc1a4c89ab53c22006925cd1eeb1710d948927819336dd1b67ec9c7e5c9c84c9"
+  },
+  "comparison": [
+    {
+      "workload": "chat",
+      "workers": 256,
+      "paired_delta_pct": {
+        "rps": 24.52,
+        "p50_us": 14.43,
+        "p95_us": -67.41,
+        "p99_us": -77.43,
+        "p999_us": -83.65,
+        "cpu_us": -67.84,
+        "rest_kib": -0.23,
+        "peak_kib": -0.15,
+        "ready_ms": 10.9
+      },
+      "review": [
+        "p50_us",
+        "ready_ms"
+      ]
+    }
+  ]
+}

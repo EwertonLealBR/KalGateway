@@ -1,0 +1,22 @@
+[package]
+name = "kalgateway-usage"
+description = "Usage and cost events for KalGateway, captured off the request path"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+kalgateway-store.workspace = true
+kalgateway-core.workspace = true
+
+bytes.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

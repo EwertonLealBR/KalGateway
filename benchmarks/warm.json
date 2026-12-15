@@ -1,0 +1,333 @@
+{
+  "edge": false,
+  "gateways": {
+    "bifrost": {
+      "image": "maximhq/bifrost:latest",
+      "image_id": "sha256:f258ac001ad64e708be5b477f1648683cc1edc6dbe693aa48195a0526caa7fac",
+      "warm": [
+        {
+          "count": 76294,
+          "max_ms": 37.248,
+          "mean_ms": 1.041,
+          "median_ms": 0.901,
+          "min_calls_per_worker": 9501,
+          "min_ms": 0.372,
+          "p95_ms": 1.778,
+          "p99_ms": 4.158,
+          "processes": 8,
+          "tail_ratio": 4.61,
+          "throughput_rps": 7628.6,
+          "wall_s": 10.001,
+          "workers": 8
+        },
+        {
+          "count": 110690,
+          "max_ms": 266.678,
+          "mean_ms": 5.771,
+          "median_ms": 4.272,
+          "min_calls_per_worker": 1578,
+          "min_ms": 0.437,
+          "p95_ms": 13.041,
+          "p99_ms": 21.544,
+          "processes": 8,
+          "tail_ratio": 5.04,
+          "throughput_rps": 11064.4,
+          "wall_s": 10.004,
+          "workers": 64
+        },
+        {
+          "count": 100808,
+          "max_ms": 2513.935,
+          "mean_ms": 25.373,
+          "median_ms": 17.248,
+          "min_calls_per_worker": 207,
+          "min_ms": 0.449,
+          "p95_ms": 65.444,
+          "p99_ms": 215.388,
+          "processes": 8,
+          "tail_ratio": 12.49,
+          "throughput_rps": 9939.3,
+          "wall_s": 10.142,
+          "workers": 256
+        }
+      ]
+    },
+    "kalgateway": {
+      "image": "kalgateway:release-check",
+      "image_id": "sha256:ada65fd51c05415b5d0289e1065d3b8fd8ac3e027ada5d698c1315f5176c5e92",
+      "proxy_at_end": {
+        "access_log_every": 100,
+        "access_logs_dropped": 0,
+        "dedicated_pools": 0,
+        "in_flight": null,
+        "listen_backlog": null,
+        "max_body_bytes": 16777216,
+        "max_in_flight": null,
+        "max_response_bytes": 16777216,
+        "overloaded": 0,
+        "persistent_limits": false,
+        "profile": "balanced",
+        "read_timeout_ms": null,
+        "upstreams": {
+          "active": 0,
+          "decreases": 0,
+          "increases": 0,
+          "limit": 0,
+          "observations": 0,
+          "providers": 0,
+          "queued": 0,
+          "refused": 0,
+          "response_us": 0,
+          "throttled": 0,
+          "wait_us": 0,
+          "waiting": 0
+        }
+      },
+      "usage_at_end": {
+        "dropped": 0,
+        "journal_pending": null,
+        "recording": true,
+        "written": 491909
+      },
+      "warm": [
+        {
+          "count": 166798,
+          "max_ms": 5.243,
+          "mean_ms": 0.476,
+          "median_ms": 0.425,
+          "min_calls_per_worker": 20769,
+          "min_ms": 0.15,
+          "p95_ms": 0.858,
+          "p99_ms": 1.282,
+          "processes": 8,
+          "tail_ratio": 3.02,
+          "throughput_rps": 16678.8,
+          "wall_s": 10.001,
+          "workers": 8
+        },
+        {
+          "count": 164886,
+          "max_ms": 36.711,
+          "mean_ms": 3.876,
+          "median_ms": 3.005,
+          "min_calls_per_worker": 2492,
+          "min_ms": 0.157,
+          "p95_ms": 10.241,
+          "p99_ms": 15.109,
+          "processes": 8,
+          "tail_ratio": 5.03,
+          "throughput_rps": 16483.0,
+          "wall_s": 10.003,
+          "workers": 64
+        },
+        {
+          "count": 159675,
+          "max_ms": 1299.835,
+          "mean_ms": 16.003,
+          "median_ms": 10.826,
+          "min_calls_per_worker": 518,
+          "min_ms": 0.158,
+          "p95_ms": 43.849,
+          "p99_ms": 64.999,
+          "processes": 8,
+          "tail_ratio": 6.0,
+          "throughput_rps": 15937.1,
+          "wall_s": 10.019,
+          "workers": 256
+        }
+      ]
+    },
+    "litellm": {
+      "image": "ghcr.io/berriai/litellm:main-latest",
+      "image_id": "sha256:19f8eb4a5b8c6436d99e2d352c80ef96eff56d6f9059cef25a7d9b64ad26dd60",
+      "warm": [
+        {
+          "count": 1562,
+          "max_ms": 88.413,
+          "mean_ms": 51.245,
+          "median_ms": 49.909,
+          "min_calls_per_worker": 194,
+          "min_ms": 22.494,
+          "p95_ms": 64.881,
+          "p99_ms": 79.84,
+          "processes": 8,
+          "tail_ratio": 1.6,
+          "throughput_rps": 155.9,
+          "wall_s": 10.022,
+          "workers": 8
+        },
+        {
+          "count": 1984,
+          "max_ms": 384.537,
+          "mean_ms": 329.843,
+          "median_ms": 327.358,
+          "min_calls_per_worker": 31,
+          "min_ms": 252.973,
+          "p95_ms": 360.667,
+          "p99_ms": 381.284,
+          "processes": 8,
+          "tail_ratio": 1.16,
+          "throughput_rps": 193.3,
+          "wall_s": 10.263,
+          "workers": 64
+        },
+        {
+          "count": 2048,
+          "max_ms": 1527.364,
+          "mean_ms": 1297.262,
+          "median_ms": 1298.856,
+          "min_calls_per_worker": 8,
+          "min_ms": 914.393,
+          "p95_ms": 1483.954,
+          "p99_ms": 1504.18,
+          "processes": 8,
+          "tail_ratio": 1.16,
+          "throughput_rps": 195.5,
+          "wall_s": 10.476,
+          "workers": 256
+        }
+      ]
+    },
+    "portkey": {
+      "image": "portkeyai/gateway:latest",
+      "image_id": "sha256:97f094d9c8a764cbfaa2a7138c0017b247ca923bb06db1b4c13b7f8a33b5200d",
+      "warm": [
+        {
+          "count": 32986,
+          "max_ms": 12.608,
+          "mean_ms": 2.42,
+          "median_ms": 2.064,
+          "min_calls_per_worker": 4121,
+          "min_ms": 1.176,
+          "p95_ms": 4.064,
+          "p99_ms": 6.097,
+          "processes": 8,
+          "tail_ratio": 2.95,
+          "throughput_rps": 3297.3,
+          "wall_s": 10.004,
+          "workers": 8
+        },
+        {
+          "count": 31979,
+          "max_ms": 39.481,
+          "mean_ms": 20.003,
+          "median_ms": 19.223,
+          "min_calls_per_worker": 498,
+          "min_ms": 1.887,
+          "p95_ms": 26.687,
+          "p99_ms": 31.982,
+          "processes": 8,
+          "tail_ratio": 1.66,
+          "throughput_rps": 3192.9,
+          "wall_s": 10.016,
+          "workers": 64
+        },
+        {
+          "count": 30017,
+          "max_ms": 155.082,
+          "mean_ms": 85.498,
+          "median_ms": 80.88,
+          "min_calls_per_worker": 116,
+          "min_ms": 8.921,
+          "p95_ms": 108.344,
+          "p99_ms": 134.417,
+          "processes": 8,
+          "tail_ratio": 1.66,
+          "throughput_rps": 2979.5,
+          "wall_s": 10.075,
+          "workers": 256
+        }
+      ]
+    }
+  },
+  "harness_sha256": "8fa32f29f7c5f244afc1df02c059ec1f6ef46d03ef8ba6435c3f3cc915fdab9e",
+  "image_built": false,
+  "machine": {
+    "at": "2026-12-15T15:53:55+0530",
+    "cpu": "Apple M5 Pro",
+    "cpus": 18,
+    "docker": "29.8.2",
+    "machine": "arm64",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "mode": "warm",
+  "monitor": false,
+  "parameters": {
+    "levels": [
+      8,
+      64,
+      256
+    ],
+    "load_processes_max": 8,
+    "request": {
+      "messages": [
+        {
+          "content": "hello",
+          "role": "user"
+        }
+      ],
+      "model": "bench-model"
+    },
+    "seconds": 10.0,
+    "warmup_per_client": 3
+  },
+  "targets": [
+    "kalgateway",
+    "litellm",
+    "portkey",
+    "bifrost"
+  ],
+  "tree": {
+    "build_inputs_sha256": "e3a175b5ffc75321162417fef3fe8f569836fa477c2fec0602f20128d02b98c5"
+  },
+  "upstream": {
+    "warm": [
+      {
+        "count": 186674,
+        "max_ms": 15.514,
+        "mean_ms": 0.425,
+        "median_ms": 0.374,
+        "min_calls_per_worker": 23236,
+        "min_ms": 0.112,
+        "p95_ms": 0.816,
+        "p99_ms": 1.126,
+        "processes": 8,
+        "tail_ratio": 3.01,
+        "throughput_rps": 18665.1,
+        "wall_s": 10.001,
+        "workers": 8
+      },
+      {
+        "count": 177949,
+        "max_ms": 32.92,
+        "mean_ms": 3.591,
+        "median_ms": 2.738,
+        "min_calls_per_worker": 2685,
+        "min_ms": 0.126,
+        "p95_ms": 9.515,
+        "p99_ms": 13.975,
+        "processes": 8,
+        "tail_ratio": 5.1,
+        "throughput_rps": 17781.0,
+        "wall_s": 10.008,
+        "workers": 64
+      },
+      {
+        "count": 180998,
+        "max_ms": 255.217,
+        "mean_ms": 14.112,
+        "median_ms": 10.242,
+        "min_calls_per_worker": 610,
+        "min_ms": 0.127,
+        "p95_ms": 39.497,
+        "p99_ms": 57.958,
+        "processes": 8,
+        "tail_ratio": 5.66,
+        "throughput_rps": 18053.7,
+        "wall_s": 10.026,
+        "workers": 256
+      }
+    ]
+  },
+  "upstream_image_id": "sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50"
+}

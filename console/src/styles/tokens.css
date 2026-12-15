@@ -1,0 +1,97 @@
+/* KalGateway design tokens.
+ * Values transcribed from the OpenFactoryAI design system (v1); components and copy are ours.
+ * Light values first, dark values under [data-theme="dark"].
+ */
+
+:root {
+  /* Neutrals */
+  --ki-paper: #ffffff;
+  --ki-mist: #f5f5f4;
+  --ki-fog: #e9e9e7;
+  --ki-hairline: #dcdcd9;
+  --ki-control-border: #8a8a86;
+  --ki-ink: #0b0b0b;
+  --ki-graphite: #2b2b29;
+  --ki-stone: #656562;
+
+  /* Accents */
+  --ki-cobalt: #2340ff;
+  --ki-cobalt-tint: #e9edff;
+  --ki-lemon: #e3f21b;
+
+  /* Status: always rendered with a word, never colour alone */
+  --ki-success: #0a7a4f;
+  --ki-warning: #9a4a07;
+  --ki-danger: #c2271d;
+
+  /* Type */
+  --ki-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ki-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ki-font-serif: "IBM Plex Serif", Georgia, serif;
+
+  --ki-display-xl: 600 80px/76px var(--ki-font-sans);
+  --ki-display-lg: 600 56px/56px var(--ki-font-sans);
+  --ki-display-md: 600 40px/44px var(--ki-font-sans);
+  --ki-h1: 600 28px/34px var(--ki-font-sans);
+  --ki-h2: 600 22px/28px var(--ki-font-sans);
+  --ki-h3: 600 17px/24px var(--ki-font-sans);
+  --ki-body-lg: 400 19px/30px var(--ki-font-sans);
+  --ki-body: 400 15px/24px var(--ki-font-sans);
+  --ki-small: 400 13px/20px var(--ki-font-sans);
+  --ki-label: 500 12px/16px var(--ki-font-mono);
+  --ki-code: 400 13px/20px var(--ki-font-mono);
+  --ki-figure: 400 48px/48px var(--ki-font-mono);
+  --ki-quote: italic 400 36px/40px var(--ki-font-serif);
+
+  /* Space: four-pixel steps */
+  --ki-space-1: 4px;
+  --ki-space-2: 8px;
+  --ki-space-3: 12px;
+  --ki-space-4: 16px;
+  --ki-space-6: 24px;
+  --ki-space-8: 32px;
+  --ki-space-12: 48px;
+  --ki-space-16: 64px;
+  --ki-space-24: 96px;
+
+  /* Radius */
+  --ki-radius-none: 0;
+  --ki-radius-sm: 4px;
+  --ki-radius-md: 6px;
+  --ki-radius-lg: 12px;
+  --ki-radius-pill: 9999px;
+
+  /* Elevation: menus and dialogs only */
+  --ki-shadow: 0 8px 24px rgb(11 11 11 / 12%);
+
+  /* Focus: 2px cobalt outline */
+  --ki-focus-ring: 2px solid var(--ki-cobalt);
+}
+
+[data-theme="dark"] {
+  --ki-paper: #0b0b0b;
+  --ki-mist: #141413;
+  --ki-fog: #2b2b29;
+  --ki-hairline: #2a2a28;
+  --ki-control-border: #7a7a76;
+  --ki-ink: #f5f5f4;
+  --ki-graphite: #d6d6d3;
+  --ki-stone: #a3a3a0;
+
+  --ki-cobalt: #93a3ff;
+  --ki-cobalt-tint: #1b2350;
+  --ki-lemon: #e3f21b;
+
+  --ki-success: #4cc38a;
+  --ki-warning: #f0a34a;
+  --ki-danger: #ff7b70;
+
+  --ki-shadow: 0 8px 24px rgb(0 0 0 / 48%);
+}
+
+/* Brand rules for lemon (KalGateway yellow):
+ * - lemon is a fill, never text on paper
+ * - ink text sits on lemon fills
+ * - never used for status
+ * - one dominant lemon element per view
+ */

@@ -1,0 +1,8 @@
+FROM kalgateway:burst-builder AS compiler
+COPY burst_upstream.rs /src/crates/kalgateway-server/examples/burst_upstream.rs
+RUN cargo build --release --locked -p kalgateway-server --example burst_upstream
+
+FROM debian:bookworm-slim
+COPY --from=compiler /src/target/release/examples/burst_upstream /usr/local/bin/burst_upstream
+USER 10001
+ENTRYPOINT ["/usr/local/bin/burst_upstream"]

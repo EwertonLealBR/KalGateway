@@ -1,0 +1,360 @@
+{
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M5 Pro",
+    "cpus": 18,
+    "docker": "29.8.2",
+    "at": "2026-12-15T15:58:53+0530"
+  },
+  "tuning": {
+    "listen_backlog": 1024,
+    "provider_pools": {
+      "bench-upstream": {
+        "max_connecting": 8,
+        "max_idle": 64
+      }
+    },
+    "upstreams": {
+      "bench-upstream": {
+        "min": 32,
+        "initial": 32,
+        "max": 32,
+        "target_ms": 1000,
+        "max_queue": 256,
+        "queue_ms": 3000
+      }
+    }
+  },
+  "internal": true,
+  "queue_wait_ms": 250,
+  "workers": 256,
+  "calls": 20,
+  "upstream": "rust",
+  "upstream_image_id": "sha256:776f1083b0a304d06d96616ab124b8ad0523d9401f13f70413bc6a88add57494",
+  "direct": {
+    "bursts": [
+      {
+        "wall_s": 0.09860350005328655,
+        "rps": 51925.134475278144,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.056,
+          "p95_ms": 1.182,
+          "p99_ms": 2.085,
+          "tail_ratio": 37.28,
+          "mean_ms": 0.27,
+          "min_ms": 0.014,
+          "max_ms": 2.287
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 0.281,
+          "p95_ms": 1.189,
+          "p99_ms": 2.659,
+          "tail_ratio": 9.45,
+          "mean_ms": 0.409,
+          "min_ms": 0.03,
+          "max_ms": 3.273
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.274,
+          "p95_ms": 1.351,
+          "p99_ms": 2.669,
+          "tail_ratio": 9.75,
+          "mean_ms": 0.429,
+          "min_ms": 0.025,
+          "max_ms": 6.226
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.275,
+          "p95_ms": 1.342,
+          "p99_ms": 2.659,
+          "tail_ratio": 9.69,
+          "mean_ms": 0.428,
+          "min_ms": 0.025,
+          "max_ms": 6.226
+        }
+      },
+      {
+        "wall_s": 0.10800497513264418,
+        "rps": 47405.22363633687,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.11,
+          "p95_ms": 1.582,
+          "p99_ms": 2.603,
+          "tail_ratio": 23.73,
+          "mean_ms": 0.352,
+          "min_ms": 0.014,
+          "max_ms": 3.192
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 0.477,
+          "p95_ms": 1.791,
+          "p99_ms": 3.684,
+          "tail_ratio": 7.72,
+          "mean_ms": 0.651,
+          "min_ms": 0.04,
+          "max_ms": 4.923
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.333,
+          "p95_ms": 1.7,
+          "p99_ms": 3.058,
+          "tail_ratio": 9.18,
+          "mean_ms": 0.542,
+          "min_ms": 0.024,
+          "max_ms": 6.042
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.338,
+          "p95_ms": 1.703,
+          "p99_ms": 3.088,
+          "tail_ratio": 9.12,
+          "mean_ms": 0.547,
+          "min_ms": 0.024,
+          "max_ms": 6.042
+        }
+      },
+      {
+        "wall_s": 0.10304184095002711,
+        "rps": 49688.5532400676,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.078,
+          "p95_ms": 1.259,
+          "p99_ms": 3.289,
+          "tail_ratio": 42.13,
+          "mean_ms": 0.327,
+          "min_ms": 0.016,
+          "max_ms": 5.283
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 0.324,
+          "p95_ms": 1.96,
+          "p99_ms": 3.48,
+          "tail_ratio": 10.75,
+          "mean_ms": 0.562,
+          "min_ms": 0.038,
+          "max_ms": 3.775
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.331,
+          "p95_ms": 1.764,
+          "p99_ms": 3.322,
+          "tail_ratio": 10.02,
+          "mean_ms": 0.556,
+          "min_ms": 0.028,
+          "max_ms": 5.46
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.331,
+          "p95_ms": 1.764,
+          "p99_ms": 3.331,
+          "tail_ratio": 10.07,
+          "mean_ms": 0.557,
+          "min_ms": 0.028,
+          "max_ms": 5.46
+        }
+      }
+    ],
+    "warm": {
+      "count": 1025128,
+      "median_ms": 2.018,
+      "p95_ms": 6.148,
+      "p99_ms": 8.791,
+      "tail_ratio": 4.36,
+      "mean_ms": 2.48,
+      "min_ms": 0.027,
+      "max_ms": 23.92,
+      "workers": 256,
+      "processes": 8,
+      "wall_s": 10.003,
+      "throughput_rps": 102483.6,
+      "min_calls_per_worker": 3840
+    }
+  },
+  "kalgateway": {
+    "bursts": [
+      {
+        "wall_s": 0.12291454197838902,
+        "rps": 41654.95731904695,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.044,
+          "p95_ms": 1.73,
+          "p99_ms": 3.496,
+          "tail_ratio": 79.0,
+          "mean_ms": 0.303,
+          "min_ms": 0.015,
+          "max_ms": 4.219
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 1.209,
+          "p95_ms": 4.452,
+          "p99_ms": 5.404,
+          "tail_ratio": 4.47,
+          "mean_ms": 1.623,
+          "min_ms": 0.156,
+          "max_ms": 6.211
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.091,
+          "p95_ms": 3.895,
+          "p99_ms": 6.17,
+          "tail_ratio": 5.65,
+          "mean_ms": 1.468,
+          "min_ms": 0.085,
+          "max_ms": 12.38
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.101,
+          "p95_ms": 3.926,
+          "p99_ms": 6.108,
+          "tail_ratio": 5.55,
+          "mean_ms": 1.476,
+          "min_ms": 0.085,
+          "max_ms": 12.38
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 638,
+          "wait_us": 133001,
+          "observations": 5120,
+          "response_us": 1325804
+        }
+      },
+      {
+        "wall_s": 0.13015851215459406,
+        "rps": 39336.65125119736,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.059,
+          "p95_ms": 2.628,
+          "p99_ms": 3.838,
+          "tail_ratio": 65.35,
+          "mean_ms": 0.441,
+          "min_ms": 0.013,
+          "max_ms": 6.447
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 1.521,
+          "p95_ms": 4.945,
+          "p99_ms": 6.574,
+          "tail_ratio": 4.32,
+          "mean_ms": 1.882,
+          "min_ms": 0.2,
+          "max_ms": 7.946
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.41,
+          "p95_ms": 4.559,
+          "p99_ms": 6.327,
+          "tail_ratio": 4.49,
+          "mean_ms": 1.814,
+          "min_ms": 0.092,
+          "max_ms": 11.844
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.414,
+          "p95_ms": 4.575,
+          "p99_ms": 6.355,
+          "tail_ratio": 4.49,
+          "mean_ms": 1.818,
+          "min_ms": 0.092,
+          "max_ms": 11.844
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 1166,
+          "wait_us": 439392,
+          "observations": 5120,
+          "response_us": 1666569
+        }
+      },
+      {
+        "wall_s": 0.1141189020127058,
+        "rps": 44865.48599486129,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.045,
+          "p95_ms": 1.845,
+          "p99_ms": 3.457,
+          "tail_ratio": 77.08,
+          "mean_ms": 0.319,
+          "min_ms": 0.012,
+          "max_ms": 8.989
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 2.03,
+          "p95_ms": 4.478,
+          "p99_ms": 5.908,
+          "tail_ratio": 2.91,
+          "mean_ms": 2.214,
+          "min_ms": 0.208,
+          "max_ms": 8.407
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.592,
+          "p95_ms": 4.53,
+          "p99_ms": 6.633,
+          "tail_ratio": 4.17,
+          "mean_ms": 1.911,
+          "min_ms": 0.07,
+          "max_ms": 12.751
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.611,
+          "p95_ms": 4.522,
+          "p99_ms": 6.612,
+          "tail_ratio": 4.11,
+          "mean_ms": 1.926,
+          "min_ms": 0.07,
+          "max_ms": 12.751
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 2000,
+          "wait_us": 831004,
+          "observations": 5120,
+          "response_us": 1949754
+        }
+      }
+    ],
+    "warm": {
+      "count": 483501,
+      "median_ms": 4.856,
+      "p95_ms": 9.883,
+      "p99_ms": 12.977,
+      "tail_ratio": 2.67,
+      "mean_ms": 5.28,
+      "min_ms": 0.122,
+      "max_ms": 32.721,
+      "workers": 256,
+      "processes": 8,
+      "wall_s": 10.008,
+      "throughput_rps": 48309.1,
+      "min_calls_per_worker": 1835,
+      "usage_written": 484269
+    },
+    "image_id": "sha256:ada65fd51c05415b5d0289e1065d3b8fd8ac3e027ada5d698c1315f5176c5e92"
+  }
+}

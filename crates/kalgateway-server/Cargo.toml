@@ -1,0 +1,55 @@
+[package]
+name = "kalgateway-server"
+description = "The KalGateway gateway binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "kalgateway_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kalgateway"
+path = "src/main.rs"
+
+[dependencies]
+kalgateway-admin.workspace = true
+kalgateway-cache.workspace = true
+kalgateway-core.workspace = true
+kalgateway-crypto.workspace = true
+kalgateway-limits.workspace = true
+kalgateway-obs.workspace = true
+kalgateway-proxy.workspace = true
+kalgateway-router.workspace = true
+kalgateway-runtime.workspace = true
+kalgateway-store.workspace = true
+kalgateway-usage.workspace = true
+
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+http-body = "1"
+jiff.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+tokio.workspace = true
+tower = { workspace = true, features = ["limit"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite = "0.29"
+futures-util.workspace = true
+base64.workspace = true
+criterion.workspace = true
+libsql = { version = "0.10", default-features = false, features = ["core"] }
+tempfile.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[[bench]]
+name = "request_path"
+harness = false

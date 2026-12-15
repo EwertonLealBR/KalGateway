@@ -1,0 +1,772 @@
+{
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M5 Pro",
+    "cpus": 18,
+    "docker": "29.8.2",
+    "at": "2026-12-15T15:59:31+0530"
+  },
+  "tuning": {},
+  "internal": false,
+  "queue_wait_ms": null,
+  "workers": 256,
+  "calls": 20,
+  "upstream": "python",
+  "upstream_image_id": "sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50",
+  "direct": {
+    "bursts": [
+      {
+        "wall_s": 0.3004636247642338,
+        "rps": 17040.332266568155,
+        "connect": {
+          "count": 256,
+          "median_ms": 4.365,
+          "p95_ms": 7.939,
+          "p99_ms": 8.245,
+          "tail_ratio": 1.89,
+          "mean_ms": 4.529,
+          "min_ms": 0.704,
+          "max_ms": 8.288
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 138.753,
+          "p95_ms": 261.89,
+          "p99_ms": 273.12,
+          "tail_ratio": 1.97,
+          "mean_ms": 117.282,
+          "min_ms": 3.873,
+          "max_ms": 275.393
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.255,
+          "p95_ms": 10.656,
+          "p99_ms": 16.236,
+          "tail_ratio": 12.94,
+          "mean_ms": 2.865,
+          "min_ms": 0.129,
+          "max_ms": 27.614
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.378,
+          "p95_ms": 13.569,
+          "p99_ms": 222.473,
+          "tail_ratio": 161.42,
+          "mean_ms": 8.586,
+          "min_ms": 0.129,
+          "max_ms": 275.393
+        }
+      },
+      {
+        "wall_s": 0.31332158436998725,
+        "rps": 16341.038266786065,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.657,
+          "p95_ms": 1.403,
+          "p99_ms": 1.489,
+          "tail_ratio": 2.27,
+          "mean_ms": 0.701,
+          "min_ms": 0.058,
+          "max_ms": 1.73
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 143.59,
+          "p95_ms": 278.0,
+          "p99_ms": 291.631,
+          "tail_ratio": 2.03,
+          "mean_ms": 142.415,
+          "min_ms": 1.635,
+          "max_ms": 293.179
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.824,
+          "p95_ms": 2.27,
+          "p99_ms": 3.239,
+          "tail_ratio": 3.93,
+          "mean_ms": 0.989,
+          "min_ms": 0.122,
+          "max_ms": 6.238
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.86,
+          "p95_ms": 4.528,
+          "p99_ms": 230.311,
+          "tail_ratio": 267.93,
+          "mean_ms": 8.06,
+          "min_ms": 0.122,
+          "max_ms": 293.179
+        }
+      },
+      {
+        "wall_s": 0.2979829995892942,
+        "rps": 17182.188269320144,
+        "connect": {
+          "count": 256,
+          "median_ms": 1.331,
+          "p95_ms": 1.925,
+          "p99_ms": 2.022,
+          "tail_ratio": 1.52,
+          "mean_ms": 1.234,
+          "min_ms": 0.096,
+          "max_ms": 2.095
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 133.256,
+          "p95_ms": 264.368,
+          "p99_ms": 273.744,
+          "tail_ratio": 2.05,
+          "mean_ms": 135.92,
+          "min_ms": 2.011,
+          "max_ms": 275.431
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.779,
+          "p95_ms": 2.278,
+          "p99_ms": 3.283,
+          "tail_ratio": 4.21,
+          "mean_ms": 0.965,
+          "min_ms": 0.122,
+          "max_ms": 6.192
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.814,
+          "p95_ms": 5.065,
+          "p99_ms": 223.29,
+          "tail_ratio": 274.29,
+          "mean_ms": 7.712,
+          "min_ms": 0.122,
+          "max_ms": 275.431
+        }
+      },
+      {
+        "wall_s": 0.33014870807528496,
+        "rps": 15508.163063392842,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.852,
+          "p95_ms": 1.076,
+          "p99_ms": 1.191,
+          "tail_ratio": 1.4,
+          "mean_ms": 0.782,
+          "min_ms": 0.073,
+          "max_ms": 1.322
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 139.0,
+          "p95_ms": 282.192,
+          "p99_ms": 300.511,
+          "tail_ratio": 2.16,
+          "mean_ms": 139.402,
+          "min_ms": 1.406,
+          "max_ms": 302.766
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.883,
+          "p95_ms": 2.558,
+          "p99_ms": 3.882,
+          "tail_ratio": 4.4,
+          "mean_ms": 1.084,
+          "min_ms": 0.128,
+          "max_ms": 8.197
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 0.925,
+          "p95_ms": 5.198,
+          "p99_ms": 218.004,
+          "tail_ratio": 235.66,
+          "mean_ms": 8.0,
+          "min_ms": 0.128,
+          "max_ms": 302.766
+        }
+      },
+      {
+        "wall_s": 0.35859808372333646,
+        "rps": 14277.823090516438,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.997,
+          "p95_ms": 1.745,
+          "p99_ms": 1.904,
+          "tail_ratio": 1.91,
+          "mean_ms": 0.993,
+          "min_ms": 0.076,
+          "max_ms": 2.109
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 180.21,
+          "p95_ms": 316.45,
+          "p99_ms": 330.677,
+          "tail_ratio": 1.83,
+          "mean_ms": 173.561,
+          "min_ms": 2.018,
+          "max_ms": 334.053
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.957,
+          "p95_ms": 2.989,
+          "p99_ms": 4.608,
+          "tail_ratio": 4.82,
+          "mean_ms": 1.204,
+          "min_ms": 0.143,
+          "max_ms": 9.523
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.006,
+          "p95_ms": 6.087,
+          "p99_ms": 272.04,
+          "tail_ratio": 270.51,
+          "mean_ms": 9.822,
+          "min_ms": 0.143,
+          "max_ms": 334.053
+        }
+      }
+    ],
+    "warm": {
+      "count": 176794,
+      "median_ms": 10.209,
+      "p95_ms": 40.07,
+      "p99_ms": 58.431,
+      "tail_ratio": 5.72,
+      "mean_ms": 14.463,
+      "min_ms": 0.126,
+      "max_ms": 261.09,
+      "workers": 256,
+      "processes": 8,
+      "wall_s": 10.026,
+      "throughput_rps": 17633.9,
+      "min_calls_per_worker": 627
+    }
+  },
+  "kalgateway": {
+    "bursts": [
+      {
+        "wall_s": 1.0212853751145303,
+        "rps": 5013.290236752706,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.758,
+          "p95_ms": 1.742,
+          "p99_ms": 1.96,
+          "tail_ratio": 2.59,
+          "mean_ms": 0.86,
+          "min_ms": 0.186,
+          "max_ms": 2.176
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 69.63,
+          "p95_ms": 210.414,
+          "p99_ms": 240.96,
+          "tail_ratio": 3.46,
+          "mean_ms": 85.538,
+          "min_ms": 2.85,
+          "max_ms": 1005.708
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.989,
+          "p95_ms": 3.28,
+          "p99_ms": 227.045,
+          "tail_ratio": 229.62,
+          "mean_ms": 4.769,
+          "min_ms": 0.183,
+          "max_ms": 284.996
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.034,
+          "p95_ms": 11.629,
+          "p99_ms": 234.795,
+          "tail_ratio": 227.02,
+          "mean_ms": 8.808,
+          "min_ms": 0.183,
+          "max_ms": 1005.708
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 0,
+          "wait_us": 0,
+          "observations": 0,
+          "response_us": 0
+        }
+      },
+      {
+        "wall_s": 0.31519708363339305,
+        "rps": 16243.805117039381,
+        "connect": {
+          "count": 256,
+          "median_ms": 1.647,
+          "p95_ms": 2.531,
+          "p99_ms": 2.784,
+          "tail_ratio": 1.69,
+          "mean_ms": 1.567,
+          "min_ms": 0.098,
+          "max_ms": 2.794
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 91.797,
+          "p95_ms": 245.595,
+          "p99_ms": 263.52,
+          "tail_ratio": 2.87,
+          "mean_ms": 103.3,
+          "min_ms": 6.003,
+          "max_ms": 274.0
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.97,
+          "p95_ms": 2.939,
+          "p99_ms": 7.013,
+          "tail_ratio": 7.23,
+          "mean_ms": 3.32,
+          "min_ms": 0.166,
+          "max_ms": 285.215
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.018,
+          "p95_ms": 12.001,
+          "p99_ms": 228.817,
+          "tail_ratio": 224.68,
+          "mean_ms": 8.319,
+          "min_ms": 0.166,
+          "max_ms": 285.215
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 0,
+          "wait_us": 0,
+          "observations": 0,
+          "response_us": 0
+        }
+      },
+      {
+        "wall_s": 0.32292004115879536,
+        "rps": 15855.318182256298,
+        "connect": {
+          "count": 256,
+          "median_ms": 2.505,
+          "p95_ms": 3.319,
+          "p99_ms": 3.537,
+          "tail_ratio": 1.41,
+          "mean_ms": 2.241,
+          "min_ms": 0.408,
+          "max_ms": 3.581
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 64.673,
+          "p95_ms": 230.553,
+          "p99_ms": 240.254,
+          "tail_ratio": 3.71,
+          "mean_ms": 86.558,
+          "min_ms": 3.187,
+          "max_ms": 260.726
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 0.988,
+          "p95_ms": 3.29,
+          "p99_ms": 172.525,
+          "tail_ratio": 174.62,
+          "mean_ms": 4.528,
+          "min_ms": 0.173,
+          "max_ms": 291.845
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.03,
+          "p95_ms": 12.166,
+          "p99_ms": 232.0,
+          "tail_ratio": 225.26,
+          "mean_ms": 8.629,
+          "min_ms": 0.173,
+          "max_ms": 291.845
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 0,
+          "wait_us": 0,
+          "observations": 0,
+          "response_us": 0
+        }
+      },
+      {
+        "wall_s": 0.3702190830372274,
+        "rps": 13829.649076963324,
+        "connect": {
+          "count": 256,
+          "median_ms": 2.839,
+          "p95_ms": 3.627,
+          "p99_ms": 3.826,
+          "tail_ratio": 1.35,
+          "mean_ms": 2.476,
+          "min_ms": 0.459,
+          "max_ms": 3.893
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 78.933,
+          "p95_ms": 251.322,
+          "p99_ms": 252.388,
+          "tail_ratio": 3.2,
+          "mean_ms": 93.921,
+          "min_ms": 3.783,
+          "max_ms": 252.978
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.401,
+          "p95_ms": 10.121,
+          "p99_ms": 214.3,
+          "tail_ratio": 153.01,
+          "mean_ms": 5.496,
+          "min_ms": 0.17,
+          "max_ms": 249.51
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.494,
+          "p95_ms": 18.311,
+          "p99_ms": 245.849,
+          "tail_ratio": 164.6,
+          "mean_ms": 9.917,
+          "min_ms": 0.17,
+          "max_ms": 252.978
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 0,
+          "wait_us": 0,
+          "observations": 0,
+          "response_us": 0
+        }
+      },
+      {
+        "wall_s": 0.3293057498522103,
+        "rps": 15547.860923466456,
+        "connect": {
+          "count": 256,
+          "median_ms": 2.657,
+          "p95_ms": 3.403,
+          "p99_ms": 3.583,
+          "tail_ratio": 1.35,
+          "mean_ms": 2.369,
+          "min_ms": 0.334,
+          "max_ms": 3.869
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 74.637,
+          "p95_ms": 255.776,
+          "p99_ms": 276.587,
+          "tail_ratio": 3.71,
+          "mean_ms": 95.214,
+          "min_ms": 3.768,
+          "max_ms": 279.555
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 1.008,
+          "p95_ms": 2.97,
+          "p99_ms": 183.251,
+          "tail_ratio": 181.81,
+          "mean_ms": 4.198,
+          "min_ms": 0.176,
+          "max_ms": 300.309
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 1.065,
+          "p95_ms": 10.896,
+          "p99_ms": 240.135,
+          "tail_ratio": 225.49,
+          "mean_ms": 8.749,
+          "min_ms": 0.176,
+          "max_ms": 300.309
+        },
+        "usage_written": 5120,
+        "admission": {
+          "queued": 0,
+          "wait_us": 0,
+          "observations": 0,
+          "response_us": 0
+        }
+      }
+    ],
+    "warm": {
+      "count": 151494,
+      "median_ms": 13.813,
+      "p95_ms": 46.501,
+      "p99_ms": 68.964,
+      "tail_ratio": 4.99,
+      "mean_ms": 16.862,
+      "min_ms": 0.166,
+      "max_ms": 216.289,
+      "workers": 256,
+      "processes": 8,
+      "wall_s": 10.014,
+      "throughput_rps": 15127.6,
+      "min_calls_per_worker": 539,
+      "usage_written": 152262
+    },
+    "image_id": "sha256:ada65fd51c05415b5d0289e1065d3b8fd8ac3e027ada5d698c1315f5176c5e92"
+  },
+  "bifrost": {
+    "bursts": [
+      {
+        "wall_s": 0.6191727919504046,
+        "rps": 8269.09719962325,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.223,
+          "p95_ms": 0.585,
+          "p99_ms": 0.828,
+          "tail_ratio": 3.71,
+          "mean_ms": 0.268,
+          "min_ms": 0.058,
+          "max_ms": 1.047
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 61.263,
+          "p95_ms": 429.039,
+          "p99_ms": 455.64,
+          "tail_ratio": 7.44,
+          "mean_ms": 98.421,
+          "min_ms": 6.07,
+          "max_ms": 460.178
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 9.771,
+          "p95_ms": 42.618,
+          "p99_ms": 357.418,
+          "tail_ratio": 36.58,
+          "mean_ms": 19.413,
+          "min_ms": 0.466,
+          "max_ms": 418.863
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 10.346,
+          "p95_ms": 65.843,
+          "p99_ms": 364.248,
+          "tail_ratio": 35.21,
+          "mean_ms": 23.363,
+          "min_ms": 0.466,
+          "max_ms": 460.178
+        }
+      },
+      {
+        "wall_s": 0.5297577502205968,
+        "rps": 9664.794895153449,
+        "connect": {
+          "count": 256,
+          "median_ms": 2.281,
+          "p95_ms": 3.264,
+          "p99_ms": 3.389,
+          "tail_ratio": 1.49,
+          "mean_ms": 2.184,
+          "min_ms": 0.349,
+          "max_ms": 3.558
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 42.857,
+          "p95_ms": 240.698,
+          "p99_ms": 243.058,
+          "tail_ratio": 5.67,
+          "mean_ms": 66.236,
+          "min_ms": 7.856,
+          "max_ms": 243.739
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 9.307,
+          "p95_ms": 37.406,
+          "p99_ms": 277.438,
+          "tail_ratio": 29.81,
+          "mean_ms": 16.747,
+          "min_ms": 0.491,
+          "max_ms": 406.501
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 9.908,
+          "p95_ms": 48.692,
+          "p99_ms": 275.665,
+          "tail_ratio": 27.82,
+          "mean_ms": 19.222,
+          "min_ms": 0.491,
+          "max_ms": 406.501
+        }
+      },
+      {
+        "wall_s": 0.922516583930701,
+        "rps": 5550.03572747112,
+        "connect": {
+          "count": 256,
+          "median_ms": 0.201,
+          "p95_ms": 0.724,
+          "p99_ms": 1.425,
+          "tail_ratio": 7.09,
+          "mean_ms": 0.277,
+          "min_ms": 0.068,
+          "max_ms": 1.763
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 58.993,
+          "p95_ms": 275.384,
+          "p99_ms": 292.377,
+          "tail_ratio": 4.96,
+          "mean_ms": 94.526,
+          "min_ms": 2.758,
+          "max_ms": 319.646
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 14.881,
+          "p95_ms": 138.681,
+          "p99_ms": 209.35,
+          "tail_ratio": 14.07,
+          "mean_ms": 30.473,
+          "min_ms": 0.612,
+          "max_ms": 270.0
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 16.309,
+          "p95_ms": 159.551,
+          "p99_ms": 231.961,
+          "tail_ratio": 14.22,
+          "mean_ms": 33.676,
+          "min_ms": 0.612,
+          "max_ms": 319.646
+        }
+      },
+      {
+        "wall_s": 0.5836934167891741,
+        "rps": 8771.728192797671,
+        "connect": {
+          "count": 256,
+          "median_ms": 3.097,
+          "p95_ms": 4.906,
+          "p99_ms": 5.041,
+          "tail_ratio": 1.63,
+          "mean_ms": 2.923,
+          "min_ms": 0.44,
+          "max_ms": 5.192
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 53.066,
+          "p95_ms": 202.16,
+          "p99_ms": 214.132,
+          "tail_ratio": 4.04,
+          "mean_ms": 79.674,
+          "min_ms": 14.17,
+          "max_ms": 218.414
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 13.666,
+          "p95_ms": 66.213,
+          "p99_ms": 132.727,
+          "tail_ratio": 9.71,
+          "mean_ms": 21.513,
+          "min_ms": 0.55,
+          "max_ms": 228.356
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 14.976,
+          "p95_ms": 73.772,
+          "p99_ms": 157.635,
+          "tail_ratio": 10.53,
+          "mean_ms": 24.421,
+          "min_ms": 0.55,
+          "max_ms": 228.356
+        }
+      },
+      {
+        "wall_s": 0.6878546248190105,
+        "rps": 7443.433271015926,
+        "connect": {
+          "count": 256,
+          "median_ms": 1.934,
+          "p95_ms": 2.608,
+          "p99_ms": 2.757,
+          "tail_ratio": 1.43,
+          "mean_ms": 1.811,
+          "min_ms": 0.587,
+          "max_ms": 2.892
+        },
+        "first": {
+          "count": 256,
+          "median_ms": 48.714,
+          "p95_ms": 187.526,
+          "p99_ms": 189.54,
+          "tail_ratio": 3.89,
+          "mean_ms": 76.381,
+          "min_ms": 5.111,
+          "max_ms": 190.152
+        },
+        "reused": {
+          "count": 4864,
+          "median_ms": 11.188,
+          "p95_ms": 59.455,
+          "p99_ms": 135.964,
+          "tail_ratio": 12.15,
+          "mean_ms": 18.536,
+          "min_ms": 0.443,
+          "max_ms": 204.471
+        },
+        "requests": {
+          "count": 5120,
+          "median_ms": 11.662,
+          "p95_ms": 78.778,
+          "p99_ms": 168.673,
+          "tail_ratio": 14.46,
+          "mean_ms": 21.428,
+          "min_ms": 0.443,
+          "max_ms": 204.471
+        }
+      }
+    ],
+    "warm": {
+      "count": 108389,
+      "median_ms": 16.223,
+      "p95_ms": 60.968,
+      "p99_ms": 210.949,
+      "tail_ratio": 13.0,
+      "mean_ms": 23.554,
+      "min_ms": 0.477,
+      "max_ms": 781.531,
+      "workers": 256,
+      "processes": 8,
+      "wall_s": 10.02,
+      "throughput_rps": 10817.5,
+      "min_calls_per_worker": 329
+    },
+    "image_id": "sha256:f258ac001ad64e708be5b477f1648683cc1edc6dbe693aa48195a0526caa7fac"
+  }
+}

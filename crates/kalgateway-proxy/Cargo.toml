@@ -1,0 +1,35 @@
+[package]
+name = "kalgateway-proxy"
+description = "The OpenAI-compatible proxy surface of KalGateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+kalgateway-cache.workspace = true
+kalgateway-core.workspace = true
+kalgateway-crypto.workspace = true
+kalgateway-guard.workspace = true
+kalgateway-limits.workspace = true
+kalgateway-obs.workspace = true
+kalgateway-plugins.workspace = true
+kalgateway-provider.workspace = true
+kalgateway-router.workspace = true
+kalgateway-runtime.workspace = true
+kalgateway-usage.workspace = true
+
+axum = { workspace = true, features = ["ws", "multipart"] }
+kalgateway-store.workspace = true
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+serde.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+reqwest = { workspace = true, features = ["multipart"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

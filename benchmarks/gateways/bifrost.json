@@ -1,0 +1,48 @@
+{
+  "providers": {
+    "bench": {
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://kalgateway-bench-upstream:8000",
+        "allow_private_network": true
+      },
+      "keys": [
+        {
+          "name": "bench-key",
+          "value": "sk-bench",
+          "models": [
+            "*"
+          ],
+          "weight": 1,
+          "aliases": {
+            "bench-model": "bench-model"
+          }
+        }
+      ]
+    }
+  },
+  "governance": {
+    "virtual_keys": [
+      {
+        "id": "vk-bench",
+        "name": "bench",
+        "value": "sk-bf-bench-vk",
+        "is_active": true,
+        "provider_configs": [
+          {
+            "provider": "bench",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  }
+}

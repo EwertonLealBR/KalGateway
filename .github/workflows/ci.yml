@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: format
+        run: cargo fmt --all -- --check
+      - name: lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: test
+        run: cargo test --workspace
+      - name: brand-lint
+        run: bash scripts/brand-lint.sh
+      - name: install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - name: licences and advisories
+        run: cargo deny check
+
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - name: install
+        run: npm ci
+      - name: typecheck and build
+        run: npm run build
+      - name: console tests
+        run: npm test
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: test benchmark harness on loopback
+        run: python3 -m unittest discover -s benchmarks -p 'test_*.py'
+      - name: validate recorded benchmark summaries
+        run: python3 benchmarks/validate.py benchmarks/*.json
+
+      - name: verify paired concurrency data and tables
+        run: python3 benchmarks/concurrency_report.py --check
+      - name: check published comparison tables
+        run: python3 benchmarks/report.py --check
+
+  edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the embedded console and gateway image
+        run: docker build -t kalgateway:edge .
+      - name: check the single-node deployment across recreation
+        run: python3 scripts/edge-smoke.py

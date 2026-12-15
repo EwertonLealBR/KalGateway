@@ -1,0 +1,13 @@
+# The LiteLLM proxy configuration the benchmark runs.
+#
+# One model name, pointed at the stand-in upstream on the benchmark network,
+# so a call through LiteLLM does the same work as a call through the others.
+model_list:
+  - model_name: bench-model
+    litellm_params:
+      model: openai/bench-model
+      api_base: http://kalgateway-bench-upstream:8000/v1
+      api_key: sk-bench
+
+litellm_settings:
+  drop_params: true

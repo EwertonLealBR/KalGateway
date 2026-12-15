@@ -1,0 +1,28 @@
+[package]
+name = "kalgateway-store"
+description = "KalGateway control-plane store backed by Turso"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+kalgateway-core.workspace = true
+
+async-trait.workspace = true
+base64.workspace = true
+fallible-iterator = "0.3"
+# The local database file. The remote client is kalgateway-store's own, over
+# reqwest, so libsql's own remote stack is not built.
+libsql = { version = "0.10", default-features = false, features = ["core"] }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# The SQLite parser libsql splits migrations with.
+sqlite3-parser = { package = "libsql-sqlite3-parser", version = "0.13" }
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tempfile.workspace = true

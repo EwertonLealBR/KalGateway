@@ -1,0 +1,19 @@
+[package]
+name = "kalgateway-cache"
+description = "KalGateway exact-match response cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+bytes.workspace = true
+kalgateway-crypto.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "key"
+harness = false

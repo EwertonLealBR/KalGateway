@@ -1,0 +1,54 @@
+# Single-node deployment. See docs/edge.md for setup and backup.
+name: kalgateway-edge
+services:
+  gateway:
+    build: .
+    image: ${KALGATEWAY_IMAGE:-kalgateway:edge}
+    command: ["--config", "/etc/kalgateway/edge.yaml"]
+    environment:
+      KALGATEWAY_MASTER_KEY: ${KALGATEWAY_MASTER_KEY:?Set a persistent 64-character hex master key}
+      KALGATEWAY_ADMIN_TOKEN: ${KALGATEWAY_ADMIN_TOKEN:-}
+      KALGATEWAY_CONTROL_ADMIN: ${KALGATEWAY_CONTROL_ADMIN:-}
+      KALGATEWAY_CONTROL_VIEWER: ${KALGATEWAY_CONTROL_VIEWER:-}
+      KALGATEWAY_SCOPE_TOKEN: ${KALGATEWAY_SCOPE_TOKEN:-}
+      KALGATEWAY_WATCH_API_KEY: ${KALGATEWAY_WATCH_API_KEY:-}
+    ports:
+      - "${KALGATEWAY_PROXY_BIND:-127.0.0.1}:${KALGATEWAY_PROXY_PORT:-8000}:8000"
+      - "127.0.0.1:${KALGATEWAY_CONTROL_PORT:-8001}:8001"
+      - "127.0.0.1:${KALGATEWAY_METRICS_PORT:-9100}:9100"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - data:/var/lib/kalgateway
+      - ${KALGATEWAY_EDGE_CONFIG:-./deploy/edge.yaml}:/etc/kalgateway/edge.yaml:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${KALGATEWAY_MEMORY:-256m}
+    pids_limit: 128
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8000
+          printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -t 3 -r status <&3
+          [[ $$status == *" 200 "* ]]
+      interval: 15s
+      start_interval: 2s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+    stop_grace_period: 30s
+    restart: unless-stopped
+volumes:
+  data:

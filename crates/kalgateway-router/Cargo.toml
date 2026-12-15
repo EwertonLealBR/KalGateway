@@ -1,0 +1,20 @@
+[package]
+name = "kalgateway-router"
+description = "Target selection, failover and cooldowns for KalGateway routing models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+arc-swap.workspace = true
+kalgateway-core.workspace = true
+kalgateway-runtime.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+serde_json.workspace = true
+
+[[bench]]
+name = "plan"
+harness = false
