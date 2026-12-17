@@ -8,6 +8,21 @@ database or connect multiple gateways to a shared libSQL primary.
 
 [Quickstart](docs/quickstart.md) · [Edge deployment](docs/edge.md) · [Use cases](Concepts/16-use-cases.md) · [Documentation](docs/README.md) · [Benchmarks](benchmarks_results.md)
 
+## Run locally with Docker
+
+On macOS or Linux with Docker running, Bash, curl and OpenSSL installed, run
+the [launcher](scripts/start.sh) from any directory.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Kalmantic/KalGateway/main/scripts/start.sh | bash
+```
+
+The first run builds from GitHub and can take several minutes. Open the
+[console](http://127.0.0.1:8001/console/) and use the token retrieval command
+printed in your terminal. The API listens at `http://127.0.0.1:8080/v1`.
+See the [Docker quickstart](docs/quickstart.md#one-command-docker-start) to
+connect a model, back up credentials or change ports.
+
 ## Choose a deployment
 
 | Where you run it | Start here |

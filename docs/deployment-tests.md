@@ -1,6 +1,11 @@
 # Deployment tests
 
-Use the same gateway image for all three checks. They use disposable credentials and
+Run `python3 scripts/start-smoke.py` to test the [website launcher](../scripts/start.sh)
+in an empty directory with temporary credentials and ports. It builds from public
+GitHub, checks console authentication and restart behavior, then verifies that a
+missing master key prevents reuse of an existing volume. It removes its test resources.
+
+Use the same gateway image for the three checks below. They use disposable credentials and
 local provider fixtures. No paid provider calls are required.
 
 | Test | Coverage |

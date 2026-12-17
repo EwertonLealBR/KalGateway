@@ -1,6 +1,38 @@
 # Quickstart
 
-## What you need
+## One-command Docker start
+
+Use the [one-line launcher](../README.md#run-locally-with-docker) with a local
+Docker daemon. You can also [review the Bash script](../scripts/start.sh) and run
+`bash scripts/start.sh` from a checkout. Both build the public `main` branch.
+The launcher uses the image’s built-in configuration. No YAML file is required.
+
+1. When the terminal says the gateway is ready, open the [console](http://127.0.0.1:8001/console/).
+   Run `sed -n 's/^KALGATEWAY_ADMIN_TOKEN=//p' ~/.kalgateway.env` privately and sign in with that token.
+2. Under **Provider keys**, add an upstream credential. Under **Models**, give an
+   upstream model a local name such as `my-model`. Under **Caller keys**, issue
+   a key with access to that name. Save it when it appears.
+3. Use the caller key for requests to `http://127.0.0.1:8080/v1`. Check readiness
+   with `curl -fsS http://127.0.0.1:8080/readyz`.
+
+The launcher binds both ports to loopback and leaves metrics unpublished.
+If either port is busy, set `KALGATEWAY_PROXY_PORT` and `KALGATEWAY_CONTROL_PORT`
+in the environment of the Bash process before the first launch. For example,
+replace `| bash` with `| KALGATEWAY_PROXY_PORT=8088 bash` to change the API port.
+
+The `kalgateway-data` volume holds the database. Back up `~/.kalgateway.env`
+separately and keep it private. It contains the master key needed to decrypt
+provider credentials and the console admin token. Docker administrators can
+access both. Use `docker stop kalgateway` to stop the gateway. Repeating the
+launcher reuses or restarts the existing container with its original ports.
+To rebuild from GitHub, stop and remove only the container with
+`docker stop kalgateway && docker rm kalgateway`, then rerun the launcher.
+Keep the volume and credentials file.
+
+## Build from source
+
+The following instructions use the source configuration and its default API
+port of 8000. The Docker launcher above publishes that port as 8080.
 
 - A Rust toolchain. The version is pinned in `rust-toolchain.toml`.
 - Node.js 24 and npm, if you want the console.
