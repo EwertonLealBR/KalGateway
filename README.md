@@ -1,6 +1,12 @@
 # [KalGateway](https://www.kalmantic.com/kalgateway)
 
-**KalGateway by [Kalmantic AI Labs](https://www.kalmantic.com)**
+**KalGateway by [Kalmantic](https://www.kalmantic.com)**, an applied AI lab.
+
+KalGateway is an open-source (MIT), self-run AI gateway for LLM, MCP and A2A traffic,
+written in Rust with an embedded Turso database. Put your applications and agents
+behind one endpoint for routing, fallback, rate limits, budgets, usage tracking and
+access policies across model providers, MCP servers and A2A agents. Product page:
+https://www.kalmantic.com/kalgateway
 
 Run local models and cloud providers behind one self-hosted AI gateway. KalGateway
 ships as a Rust binary with an embedded console. Run it on an edge device with a local
