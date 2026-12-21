@@ -14,7 +14,8 @@ local provider fixtures. No paid provider calls are required.
 | `scripts/edge-smoke.py` | [Single-node deployment](edge.md#backup-and-verification), persistence through container replacement, journal, limits, Scope and Watch |
 | `scripts/deploy-tests.py` | Acceptance on a file database and a [two-gateway deployment](#what-the-topology-part-asserts) behind TLS with a shared libSQL primary |
 
-The edge smoke test also runs in CI. The full deployment test requires the actual
+The container and edge smoke tests also run in CI on every pull request, against the image
+built from that pull request. The full deployment test requires the actual
 gateway, libSQL and Caddy images. The `upstream` service in the Compose test
 profile acts as the model provider, MCP server and A2A agent.
 

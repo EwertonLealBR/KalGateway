@@ -2,7 +2,12 @@ name: ci
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# A read-only token only: nothing in this workflow publishes.
+permissions:
+  contents: read
 
 jobs:
   rust:
@@ -61,11 +66,45 @@ jobs:
       - name: check published comparison tables
         run: python3 benchmarks/report.py --check
 
-  edge:
+  image:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: build the embedded console and gateway image
-        run: docker build -t kalgateway:edge .
+        run: docker build -t kalgateway:pr .
+      - name: save the image for the jobs that test it
+        run: docker save kalgateway:pr -o image.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-image
+          path: image.tar
+          retention-days: 1
+
+  edge:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gateway-image
+      - name: load the image built from this commit
+        run: docker load -i image.tar
       - name: check the single-node deployment across recreation
-        run: python3 scripts/edge-smoke.py
+        run: python3 scripts/edge-smoke.py --image kalgateway:pr
+
+  smoke:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gateway-image
+      - name: load the image built from this commit
+        run: docker load -i image.tar
+      - name: check chat, caller authentication, model rewriting, usage, MCP tool permissions and A2A streaming
+        run: python3 scripts/docker-smoke.py --image kalgateway:pr
