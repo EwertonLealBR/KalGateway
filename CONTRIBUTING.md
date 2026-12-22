@@ -25,9 +25,13 @@ and [extension guide](docs/extending.md) for component boundaries.
 
 ## Before opening a pull request
 
-Run the [development checks](docs/architecture.md#build-and-tests). For deployment
-changes, run the [container checks](docs/deployment-tests.md#running-it). For
-performance changes, follow the [benchmark guide](benchmarks/README.md), alternate
+KalGateway runs checks locally. GitHub Actions is disabled. Install cargo-deny
+and run `bash scripts/check.sh` before pushing. Use `bash scripts/check.sh --docker`
+to also build the current checkout and test launcher recovery, proxy behavior
+and edge persistence. See the [development checks](docs/architecture.md#build-and-tests)
+and [deployment tests](docs/deployment-tests.md#running-it) for individual commands.
+
+For performance changes, follow the [benchmark guide](benchmarks/README.md), alternate
 baseline and candidate builds on the same host, and include failures and regressions
 alongside gains. Use `python3 benchmarks/streaming_report.py --check` for the
 streaming table.

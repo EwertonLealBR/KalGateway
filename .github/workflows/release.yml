@@ -1,7 +1,11 @@
 name: release
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      verified_commit:
+        description: Full commit SHA tested locally with bash scripts/check.sh --docker
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -15,18 +19,18 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Require a stable version on main and passing main CI
+      - name: Require the locally verified main commit and a stable release tag
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERIFIED_COMMIT: ${{ inputs.verified_commit }}
         run: |
+          [[ $GITHUB_REF_TYPE == tag ]]
+          [[ $VERIFIED_COMMIT == "$(git rev-parse HEAD)" ]]
           [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor HEAD origin/main
-          test "$(gh run list --workflow ci.yml --branch main --event push --commit "$(git rev-parse HEAD)" --limit 1 --json conclusion --jq '.[0].conclusion')" = success
 
   build:
     needs: eligible
