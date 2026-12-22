@@ -1,0 +1,75 @@
+.play-grid,
+.play-fields,
+.play-grid section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.play-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.play-grid .play-grid {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.play-grid section {
+  align-content: start;
+}
+.play-grid .card,
+.play-grid .field {
+  margin: 0;
+  min-width: 0;
+}
+.play-grid .field {
+  display: grid;
+  gap: 6px;
+}
+.play-grid .field textarea {
+  min-height: 100px;
+}
+.play-grid fieldset.card-body,
+fieldset.play-grid.card-body {
+  padding: 20px;
+}
+.play-answer {
+  display: flex;
+  flex-direction: column;
+}
+.play-answer [role="status"] {
+  font: var(--ki-small);
+  color: var(--ki-cobalt);
+}
+.play-output {
+  flex: 1;
+  min-height: 9rem;
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.play-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ki-hairline);
+  margin: 0;
+}
+.play-stats div {
+  padding: 16px;
+  background: var(--ki-mist);
+}
+.play-stats dt {
+  font: var(--ki-small);
+  color: var(--ki-stone);
+}
+.play-stats dd {
+  font: var(--ki-code);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.play-grid + details {
+  margin-top: 16px;
+}
+.play-grid + details summary {
+  cursor: pointer;
+}

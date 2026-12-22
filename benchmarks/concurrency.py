@@ -48,6 +48,13 @@ def ps(pid):
 
 
 def sample(args, upstream, build, workers, workload):
+    load_args = [str(workers), str(args.seconds), "--workload", workload, "--chunks", str(args.chunks)]
+    if build == "direct":
+        command = [args.driver, "load", f"http://{upstream}/v1/chat/completions", *load_args]
+        result = json.loads(subprocess.check_output(command, timeout=args.seconds + 130,
+                            env=dict(os.environ, BENCH_CALLER_KEY="")))
+        result.update(build=build, workload=workload, dropped=None, access_logs_dropped=None)
+        return result
     with tempfile.TemporaryDirectory(prefix="kal-perf-") as tmp:
         proxy, control, metrics = ports()
         admin = secrets.token_hex(32)
@@ -118,8 +125,7 @@ def sample(args, upstream, build, workers, workload):
                 time.sleep(.02)
             rest, cpu = ps(gateway.pid)
             peak = rest
-            command = [args.driver, "load", f"http://{proxy}/v1/chat/completions",
-                       str(workers), str(args.seconds), "--workload", workload]
+            command = [args.driver, "load", f"http://{proxy}/v1/chat/completions", *load_args]
             with process(command, stdout=subprocess.PIPE, text=True,
                          env=dict(os.environ, BENCH_CALLER_KEY=key["key"])) as load:
                 deadline = time.monotonic() + args.seconds + 130
@@ -173,6 +179,10 @@ def main():
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--delay-ms", type=int, default=0)
+    parser.add_argument("--direct", action="store_true", help="include the fixture without a gateway")
+    parser.add_argument("--chunks", type=int, default=32)
+    parser.add_argument("--first-chunk-ms", type=int, default=40)
+    parser.add_argument("--chunk-delay-ms", type=int, default=10)
     parser.add_argument("--cooldown", type=float, default=0,
                         help="seconds between samples for hosts with a small ephemeral port range")
     parser.add_argument("--log-level", default="info")
@@ -185,6 +195,10 @@ def main():
         parser.error("use positive durations, repeats and 1–4096 workers")
     if args.delay_ms < 0 or args.cooldown < 0:
         parser.error("delay and cooldown must be nonnegative")
+    if not 1 <= args.chunks <= 10000 or min(args.first_chunk_ms, args.chunk_delay_ms) < 0:
+        parser.error("use 1–10000 chunks and nonnegative stream delays")
+    if args.direct and args.workloads != ["stream"]:
+        parser.error("--direct requires --workloads stream")
     if args.strict and not args.baseline:
         parser.error("--strict requires a baseline")
     for tuning in (args.tuning, args.shared_tuning):
@@ -200,7 +214,13 @@ def main():
               "workloads": args.workloads, "complete": False,
               "sha256": {k: hashlib.sha256(Path(getattr(args, k)).read_bytes()).hexdigest()
                          for k in order + ["driver"]}}
-    with process([args.driver, "upstream", "--delay-ms", str(args.delay_ms)],
+    if args.direct:
+        order.insert(0, "direct")
+    report.update(chunks=args.chunks, first_chunk_ms=args.first_chunk_ms,
+                  chunk_delay_ms=args.chunk_delay_ms, cpus=os.cpu_count())
+    with process([args.driver, "upstream", "--delay-ms", str(args.delay_ms),
+                  "--chunks", str(args.chunks), "--first-chunk-ms", str(args.first_chunk_ms),
+                  "--chunk-delay-ms", str(args.chunk_delay_ms)],
                  stdout=subprocess.PIPE, text=True) as backend:
         upstream = backend.stdout.readline().strip()
         for workload in args.workloads:

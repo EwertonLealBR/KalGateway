@@ -275,4 +275,5 @@ pub trait KalStore: Send + Sync + 'static {
     async fn insert_usage_events(&self, events: &[UsageEvent]) -> Result<u64>;
     /// The most recent usage events, newest first.
     async fn usage_events(&self, limit: u32) -> Result<Vec<UsageEvent>>;
+    async fn usage_by_request(&self, request_id: &str, limit: u32) -> Result<Vec<UsageEvent>>;
 }

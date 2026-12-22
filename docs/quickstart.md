@@ -9,7 +9,7 @@ The launcher uses the image’s built-in configuration. No YAML file is required
 
 1. When the terminal says the gateway is ready, open the [console](http://127.0.0.1:8001/console/).
    Run `sed -n 's/^KALGATEWAY_ADMIN_TOKEN=//p' ~/.kalgateway.env` privately and sign in with that token.
-2. Under **Provider keys**, add an upstream credential. Under **Models**, give an
+2. Use the [first-model wizard](console.md#first-model-and-playground) or configure manually. Under **Provider keys**, add an upstream credential. Under **Models**, give an
    upstream model a local name such as `my-model`. Under **Caller keys**, issue
    a key with access to that name. Save it when it appears.
 3. Use the caller key for requests to `http://127.0.0.1:8080/v1`. Check readiness
@@ -28,6 +28,11 @@ launcher reuses or restarts the existing container with its original ports.
 To rebuild from GitHub, stop and remove only the container with
 `docker stop kalgateway && docker rm kalgateway`, then rerun the launcher.
 Keep the volume and credentials file.
+
+A [standalone binary](binaries.md) can run without Docker. Release launchers
+are pinned to the tested image digest. Set `KALGATEWAY_SOURCE=1` to explicitly
+build from GitHub on a fresh start. This checkout defaults to source until
+a verified public digest is available. An existing container always takes priority.
 
 ## Build from source
 

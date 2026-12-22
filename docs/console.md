@@ -10,7 +10,7 @@ The Docker image includes the console. For a source build, follow the
 the gateway. A headless build returns HTTP 404 at `/console`.
 
 For development, run `npm run dev` in `console/`. The development server proxies
-`/admin` to the gateway on `127.0.0.1:8001`.
+`/admin` and `/console-api` to the gateway on `127.0.0.1:8001`.
 
 ## Serve it
 
@@ -30,13 +30,43 @@ available to authenticated control identities. The other calls it makes are the 
 ## Sign in
 
 Sign in with a [personal control token](policies.md#individual-control-identities) or `KALGATEWAY_ADMIN_TOKEN`. The console shows your identity and role. Read-only pages disable editing. The token is kept in the tab's `sessionStorage`,
-sent as a bearer token on every call, and dropped when the tab closes or when you choose Sign out.
-Any answer of `401` signs the console out, so a token that is no longer valid does not leave a
+sent as a bearer token on control API calls, and dropped when the tab closes or when you choose Sign out.
+A control API answer of `401` signs the console out, so a token that is no longer valid does not leave a
 half-working page behind.
 
 The static files are served without a token because they hold no secrets, which means the console
-must only be reachable where you would expose the control API. The console never sees a provider
-secret or a caller key after creation: the control API does not return them.
+must only be reachable where you would expose the control API. The control API never returns stored provider secrets or existing caller keys.
+
+## First model and playground
+
+Administrators can open **Playground → Connect model** at any time. On an empty
+installation the overview offers a shortcut. Skip the form if you already have
+a configured model and key.
+
+1. Choose Ollama with an installed model, or an OpenAI-compatible HTTPS endpoint
+   and provider credential. Use the address reachable from the gateway. With the
+   Docker launcher, `host.docker.internal` points to the host. A host service bound
+   only to loopback may require a private network configuration. A native gateway
+   can use `http://127.0.0.1:11434/v1`.
+2. Set an upstream model, a gateway alias and an optional requests-per-minute
+   limit. Save to issue a key for just that alias, with no MCP or A2A access.
+   If interrupted, reopen the form with the same settings. It checks names and
+   mappings before reusing matching resources, including the existing provider
+   credential. Use **Provider keys** to replace an invalid credential.
+3. Save the new caller key immediately. If it already exists, paste your saved
+   value or create a replacement. **Copy curl** uses a key placeholder and a
+   sample prompt. The caller key and prompt stay in memory until you leave the page.
+4. Choose **Send** to make a real, potentially billable request. The same-origin
+   path `/console-api/v1/chat/completions` accepts a caller key and applies the
+   proxy's routing, limits, budgets and guardrails. Only chat and model listing
+   are mounted under this prefix. A caller authentication error leaves the
+   console session intact.
+5. First content measures time to the first nonempty streaming delta. Buffered
+   responses show total time only. Recorded usage may arrive later, matched by
+   request ID. Missing usage or pricing is shown as unavailable. **Stop** cancels
+   the fetch. After a stream has opened, a disconnect records 499 and releases
+   capacity. A provider may still charge for work performed. The gateway retains
+   the budget reservation for an interrupted stream.
 
 ## What it shows
 

@@ -320,3 +320,49 @@ Six Docker samples per target informed CPU and loaded memory estimates. Sampling
 can miss spikes. The standard run recorded zero failures, retries and reconnects.
 KalGateway reported zero dropped usage events at the final status check. This
 check takes place before shutdown, when some usage events can still be queued.
+
+## Streaming time to first content
+
+How long before a user sees text, and how long before the answer finishes?
+The native client starts both clocks at dispatch. TTFT stops at the first nonempty
+content delta, ignoring headers, heartbeats and role-only events. Total duration
+includes usage, the completion marker and EOF. Times are in milliseconds.
+Each percentile and rate is the median of the per-run values. Failure and drop
+counts are sums. A direct request has no gateway usage writer.
+
+<!-- streaming:start -->
+Streaming · 3 pairs × 5 seconds per path
+
+| Clients | Path | First p50 | p95 | p99 | Total p50 | p95 | p99 | rps | Failed | Usage drops |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | KalGateway | 43.23 | 43.73 | 43.90 | 433.54 | 438.25 | 438.31 | 18.4 | 0 | 0 |
+| 8 | Direct | 42.47 | 43.55 | 43.61 | 432.76 | 442.75 | 442.76 | 18.4 | 0 | — |
+| 64 | KalGateway | 43.66 | 44.98 | 45.24 | 430.93 | 436.16 | 436.58 | 148.4 | 0 | 0 |
+| 64 | Direct | 42.80 | 44.14 | 44.50 | 430.84 | 438.34 | 438.51 | 148.7 | 0 | — |
+| 256 | KalGateway | 46.01 | 49.54 | 52.99 | 421.95 | 431.29 | 433.17 | 592.7 | 0 | 0 |
+| 256 | Direct | 43.62 | 45.23 | 45.73 | 435.84 | 441.80 | 442.84 | 587.0 | 0 | — |
+
+Buffered control · 3 pairs × 4 seconds per build
+
+| Clients | v0.1.0 rps | Candidate rps | Paired rps | Paired p99 | Paired CPU | Regressions over 5% |
+|---:|---:|---:|---:|---:|---:|---|
+| 8 | 35,190 | 35,144 | -0.03% | -1.65% | +1.44% | — |
+| 64 | 39,928 | 39,783 | -0.36% | +1.35% | +0.24% | — |
+| 256 | 39,279 | 39,077 | -0.59% | -4.14% | +1.63% | startup +14.42% |
+
+Startup follow-up · Median time to readiness was 11.89 ms for v0.1.0 and 12.01 ms for the candidate (+1.32% median paired change).
+<!-- streaming:end -->
+
+The [streaming fixture](benchmarks/streaming/ttft.json) emits 32 content events,
+waiting 40 ms for the first and 10 ms between subsequent events. Scheduler delays
+add to those minimums. The two paths ran separately on loopback on an 18-core Apple
+M5 Pro running macOS 27.2.1, with three warm-ups per connection. These are synthetic
+transport timings. They cannot predict a model's generation speed.
+
+The [buffered control](benchmarks/streaming/buffered.json) compares the same Rust
+candidate against v0.1.0. The measurements precede the console rebuild and version
+bump. Executable hashes are in the data. The 256-client group flagged startup,
+which occurs before clients connect. Its three paired startup differences were
+smaller than the 5 ms polling interval. A [separate check](benchmarks/streaming/startup.json)
+used 30 alternating pairs, new databases and 1 ms polling. The increase fell below
+5%. Keep monitoring this on slower storage. [Reproduce the measurements](benchmarks/README.md#streaming-and-buffered-control).

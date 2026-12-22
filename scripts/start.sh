@@ -17,7 +17,9 @@ main() {
 
   name=${KALGATEWAY_NAME:-kalgateway}
   [[ $name =~ ^[a-z0-9][a-z0-9-]+$ ]] || fail "Use a lowercase Docker name with letters, digits or hyphens."
-  image="$name:local"
+  # Filled with the verified manifest digest in the published launcher.
+  local pinned=''
+  image=${KALGATEWAY_IMAGE:-$pinned}
   volume="$name-data"
   keys="$HOME/.$name.env"
   label=com.kalmantic.kalgateway.launcher
@@ -61,8 +63,18 @@ main() {
   if [[ -n $existing ]]; then
     [[ $(docker inspect -f '{{.State.Running}}' "$existing") == true ]] || docker start "$existing" >/dev/null
   else
-    echo 'Building KalGateway from GitHub. The first build can take several minutes.'
-    docker build -t "$image" 'https://github.com/Kalmantic/KalGateway.git#main'
+    if [[ ${KALGATEWAY_SOURCE:-0} == 1 || -z $image ]]; then
+      echo 'Building KalGateway from GitHub. The first build can take several minutes.'
+      image="$name:local"
+      docker build -t "$image" 'https://github.com/Kalmantic/KalGateway.git#main'
+    elif [[ $image == ghcr.io/kalmantic/kalgateway@sha256:* ]]; then
+      [[ $image =~ @sha256:[a-f0-9]{64}$ ]] || fail "Invalid image digest."
+      docker pull "$image"
+    else
+      # Local smoke tests can supply a prebuilt image, never an implicit remote tag.
+      [[ $image =~ ^kalgateway:[a-z0-9._-]+$ ]] && docker image inspect "$image" >/dev/null ||
+        fail "Use a pinned KalGateway digest or a locally built kalgateway image."
+    fi
     if [[ -z $volumes ]]; then
       docker volume create --label "$label=$fingerprint" "$volume" >/dev/null
     fi
@@ -70,6 +82,7 @@ main() {
       export "$master" "$admin"
       docker run -d --name "$name" --restart unless-stopped --label "$label=1" \
         -p "127.0.0.1:$proxy:8000" -p "127.0.0.1:$control:8001" \
+        --add-host host.docker.internal:host-gateway \
         -e KALGATEWAY_MASTER_KEY -e KALGATEWAY_ADMIN_TOKEN \
         -v "$volume:/var/lib/kalgateway" "$image" >/dev/null
     )

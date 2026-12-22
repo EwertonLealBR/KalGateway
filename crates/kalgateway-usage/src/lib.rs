@@ -177,25 +177,67 @@ where
     F: FnOnce(Option<TokenUsage>) -> Fut + Send + 'static,
     Fut: std::future::Future<Output = ()> + Send + 'static,
 {
-    let state = (Box::pin(inner), UsageScanner::default(), Some(on_done));
+    tap_with_cancellation(inner, move |tokens, cancelled| async move {
+        if !cancelled {
+            on_done(tokens).await;
+        }
+    })
+}
+
+// Drop can happen before the first poll or while waiting for the next chunk.
+// Take the callback exactly once, including when a client stops reading.
+struct StreamAccounting<
+    F: FnOnce(Option<TokenUsage>, bool) -> Fut,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+> {
+    scanner: UsageScanner,
+    done: Option<F>,
+}
+impl<F, Fut> Drop for StreamAccounting<F, Fut>
+where
+    F: FnOnce(Option<TokenUsage>, bool) -> Fut,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    fn drop(&mut self) {
+        if let Some(done) = self.done.take() {
+            let finish = done(self.scanner.usage, true);
+            if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+                runtime.spawn(finish);
+            }
+        }
+    }
+}
+
+/// Complete accounting on EOF, upstream error or downstream cancellation.
+pub fn tap_with_cancellation<S, E, F, Fut>(inner: S, done: F) -> BoxStream
+where
+    S: Stream<Item = Result<Bytes, E>> + Send + 'static,
+    E: std::fmt::Display + Send + 'static,
+    F: FnOnce(Option<TokenUsage>, bool) -> Fut + Send + 'static,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    let accounting = StreamAccounting {
+        scanner: UsageScanner::default(),
+        done: Some(done),
+    };
     Box::pin(stream::unfold(
-        state,
-        |(mut inner, mut scanner, mut on_done)| async move {
+        (Box::pin(inner), accounting),
+        |(mut inner, mut accounting)| async move {
             match inner.next().await {
                 Some(Ok(chunk)) => {
-                    scanner.push(&chunk);
-                    Some((Ok::<Bytes, BoxError>(chunk), (inner, scanner, on_done)))
+                    accounting.scanner.push(&chunk);
+                    Some((Ok::<Bytes, BoxError>(chunk), (inner, accounting)))
                 }
                 Some(Err(err)) => {
-                    if let Some(done) = on_done.take() {
-                        done(None).await;
+                    if let Some(done) = accounting.done.take() {
+                        done(None, false).await;
                     }
                     let error: BoxError = Box::new(TapError(err.to_string()));
-                    Some((Err(error), (inner, scanner, on_done)))
+                    Some((Err(error), (inner, accounting)))
                 }
                 None => {
-                    if let Some(done) = on_done.take() {
-                        done(scanner.finish()).await;
+                    if let Some(done) = accounting.done.take() {
+                        done(accounting.scanner.finish(), false).await;
                     }
                     None
                 }

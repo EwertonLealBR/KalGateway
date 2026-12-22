@@ -152,7 +152,22 @@ impl AppState {
 
 /// Client-facing listener: the OpenAI-compatible proxy plus health endpoints.
 pub fn proxy_router(state: SharedState) -> Router {
-    let mut proxy = kalgateway_proxy::router_with_body_limit(
+    let proxy = inference_routes(&state, false);
+    Router::new()
+        .route("/", get(root))
+        .route("/livez", get(livez))
+        .route("/readyz", get(readyz))
+        .with_state(state)
+        .merge(proxy)
+}
+
+fn inference_routes(state: &SharedState, playground: bool) -> Router {
+    let build = if playground {
+        kalgateway_proxy::playground_router
+    } else {
+        kalgateway_proxy::router_with_body_limit
+    };
+    let mut proxy = build(
         Arc::new(ProxyState {
             upstreams: state.upstreams.clone(),
             access: state.access.clone(),
@@ -177,12 +192,7 @@ pub fn proxy_router(state: SharedState) -> Router {
     if let Some(monitor) = &state.monitor {
         proxy = monitor.observe(proxy);
     }
-    Router::new()
-        .route("/", get(root))
-        .route("/livez", get(livez))
-        .route("/readyz", get(readyz))
-        .with_state(state)
-        .merge(proxy)
+    proxy
 }
 
 /// Control listener: the admin API behind a bearer token.
@@ -197,6 +207,7 @@ pub fn control_router_with_access(state: SharedState, access: kalgateway_admin::
         master_key: state.master_key.clone(),
         access: access.clone(),
     }));
+    let playground = inference_routes(&state, true);
     let monitor = crate::monitor::routes(state.clone(), access.clone());
     let console = crate::console::router(ConsoleState {
         app: state.clone(),
@@ -207,6 +218,7 @@ pub fn control_router_with_access(state: SharedState, access: kalgateway_admin::
         .with_state(state)
         .merge(admin)
         .merge(console)
+        .nest("/console-api", playground)
         .merge(monitor)
 }
 

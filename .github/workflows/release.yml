@@ -1,0 +1,149 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/kalmantic/kalgateway
+
+jobs:
+  eligible:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require a stable version on main and passing main CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(gh run list --workflow ci.yml --branch main --event push --commit "$(git rev-parse HEAD)" --limit 1 --json conclusion --jq '.[0].conclusion')" = success
+
+  build:
+    needs: eligible
+    strategy:
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+          - {runner: macos-15, arch: mac}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: runner.os == 'macOS'
+        with:
+          node-version: 24
+      - name: Native Apple Silicon build
+        if: runner.os == 'macOS'
+        run: |
+          test "$(uname -m)" = arm64
+          (cd console && npm ci && npm run build)
+          cargo build --release --locked -p kalgateway-server --bin kalgateway
+          bash scripts/package.sh
+      - name: Test the Linux image and extract the exact same binary
+        if: runner.os == 'Linux'
+        run: |
+          docker build --label org.opencontainers.image.source=https://github.com/Kalmantic/KalGateway -t kalgateway:release .
+          python3 scripts/docker-smoke.py --image kalgateway:release
+          python3 scripts/edge-smoke.py --image kalgateway:release
+          id=$(docker create kalgateway:release)
+          docker cp "$id:/usr/local/bin/kalgateway" ./kalgateway
+          docker rm "$id"
+          bash scripts/package.sh ./kalgateway
+          docker save kalgateway:release -o target/packages/${{ matrix.arch }}.tar
+      - run: python3 scripts/binary-smoke.py target/packages/*.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.arch }}
+          path: target/packages/*.tar*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+      - name: Upload the approved manifest
+        id: index
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for arch in amd64 arm64; do
+            docker load -i "$arch.tar"
+            docker tag kalgateway:release "$IMAGE:$GITHUB_REF_NAME-$arch"
+            docker push "$IMAGE:$GITHUB_REF_NAME-$arch"
+          done
+          docker buildx imagetools create -t "$IMAGE:$GITHUB_REF_NAME" "$IMAGE:$GITHUB_REF_NAME-amd64" "$IMAGE:$GITHUB_REF_NAME-arm64"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$GITHUB_REF_NAME" --format '{{.Manifest.Digest}}')
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: publish
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull without credentials and test the exact manifest
+        env:
+          KALGATEWAY_IMAGE: ghcr.io/kalmantic/kalgateway@${{ needs.publish.outputs.digest }}
+        run: |
+          export DOCKER_CONFIG=$(mktemp -d)
+          docker pull "$KALGATEWAY_IMAGE"
+          python3 scripts/start-smoke.py
+          python3 scripts/docker-smoke.py --image "$KALGATEWAY_IMAGE"
+          python3 scripts/edge-smoke.py --image "$KALGATEWAY_IMAGE"
+
+  promote:
+    needs: [publish, verify]
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+    env:
+      DIGEST: ${{ needs.publish.outputs.digest }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: packages
+          merge-multiple: true
+      - name: Attach tested binaries, checksums and pinned launcher
+        run: |
+          sed "s|local pinned=''|local pinned='$IMAGE@$DIGEST'|" scripts/start.sh > packages/start.sh
+          grep -F "$IMAGE@$DIGEST" packages/start.sh
+          (cd packages && cat *.sha256 > SHA256SUMS && sha256sum -c SHA256SUMS)
+          printf 'Image `%s@%s`\n\n' "$IMAGE" "$DIGEST" > notes.md
+          cat docs/binaries.md >> notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --notes-file notes.md packages/*.tar.gz* packages/SHA256SUMS packages/start.sh
+      - name: Promote the verified digest and publish
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE@$DIGEST"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

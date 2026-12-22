@@ -21,9 +21,11 @@ jobs:
       - name: format
         run: cargo fmt --all -- --check
       - name: lint
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: test
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace --locked
+          cargo test --locked -p kalgateway-server --example concurrency
       - name: brand-lint
         run: bash scripts/brand-lint.sh
       - name: install cargo-deny
@@ -63,6 +65,8 @@ jobs:
 
       - name: verify paired concurrency data and tables
         run: python3 benchmarks/concurrency_report.py --check
+      - name: verify streaming results
+        run: python3 benchmarks/streaming_report.py --check
       - name: check published comparison tables
         run: python3 benchmarks/report.py --check
 
@@ -106,5 +110,7 @@ jobs:
           name: gateway-image
       - name: load the image built from this commit
         run: docker load -i image.tar
+      - name: check launcher recovery with the proposed image
+        run: KALGATEWAY_IMAGE=kalgateway:pr python3 scripts/start-smoke.py
       - name: check chat, caller authentication, model rewriting, usage, MCP tool permissions and A2A streaming
         run: python3 scripts/docker-smoke.py --image kalgateway:pr

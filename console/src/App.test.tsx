@@ -9,6 +9,7 @@ import { gateway, status } from "./test/server";
 
 const SCREENS: [string, string][] = [
   ["overview", "Overview"],
+  ["playground", "Playground"],
   ["models", KIND_PAGES.models.title],
   ["provider-keys", "Provider keys"],
   ["caller-keys", "Caller keys"],
@@ -66,7 +67,7 @@ describe("App", () => {
   });
 
   it.each(SCREENS)("opens the %s screen from the address bar", async (id, label) => {
-    gateway();
+    gateway({ status: { ...status, identity: { name: "sam", role: "admin" } } });
     setToken("secret");
     window.location.hash = "#/" + id;
     render(<App />);

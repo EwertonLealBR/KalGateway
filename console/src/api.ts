@@ -245,8 +245,9 @@ export function revokeApiKey(id: string): Promise<void> {
   return request<void>("/admin/v1/api-keys/" + encodeURIComponent(id), { method: "DELETE" });
 }
 
-export async function listUsage(limit: number): Promise<UsageEvent[]> {
-  const body = await request<{ data: UsageEvent[] }>("/admin/v1/usage?limit=" + limit);
+export async function listUsage(limit: number, requestId?: string): Promise<UsageEvent[]> {
+  const body = await request<{ data: UsageEvent[] }>("/admin/v1/usage?limit=" + limit +
+    (requestId ? "&request_id=" + encodeURIComponent(requestId) : ""));
   return body.data;
 }
 

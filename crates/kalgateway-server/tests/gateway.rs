@@ -132,14 +132,22 @@ async fn harness_with_config(config: kalgateway_server::config::ProxyConfig) -> 
     )
     .await;
 
-    let state = Arc::new(AppState::configured(
-        store,
-        SnapshotHandle::default(),
-        RuntimeHandle::default(),
-        Arc::new(Metrics::new("test")),
-        Some(MasterKey::from_hex(MASTER).expect("master key")),
-        config,
-    ));
+    let writer = kalgateway_usage::UsageRecorder::spawn(
+        store.clone(),
+        1,
+        std::time::Duration::from_millis(10),
+    );
+    let state = Arc::new(
+        AppState::configured(
+            store,
+            SnapshotHandle::default(),
+            RuntimeHandle::default(),
+            Arc::new(Metrics::new("test")),
+            Some(MasterKey::from_hex(MASTER).expect("master key")),
+            config,
+        )
+        .with_usage(writer),
+    );
     poll_once(&state).await;
 
     let proxy = serve(proxy_router(state.clone())).await;
@@ -632,4 +640,63 @@ async fn provider_slot_is_held_until_stream_is_dropped() {
         proxy.oneshot(call()).await.unwrap().status(),
         StatusCode::OK
     );
+}
+
+#[tokio::test]
+async fn playground_requires_caller_key_and_accounts_for_disconnected_streams() {
+    use axum::{body::Body, http::Request};
+    use tower::ServiceExt;
+    let gateway = harness().await;
+    let control = control_router(gateway.state.clone(), ADMIN_TOKEN.into());
+    let call = |key: &str| {
+        Request::post("/console-api/v1/chat/completions")
+            .header(header::AUTHORIZATION, format!("Bearer {key}"))
+            .body(Body::from(r#"{"model":"alpha","stream":true}"#))
+            .unwrap()
+    };
+    assert_eq!(
+        control
+            .clone()
+            .oneshot(call(ADMIN_TOKEN))
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::UNAUTHORIZED
+    );
+    let stream = control
+        .clone()
+        .oneshot(call(&gateway.caller_key))
+        .await
+        .unwrap();
+    assert_eq!(stream.status(), StatusCode::OK);
+    let id = stream.headers()["x-kalgateway-request-id"]
+        .to_str()
+        .unwrap()
+        .to_owned();
+    drop(stream);
+    let client = reqwest::Client::new();
+    for _ in 0..50 {
+        gateway.state.usage.as_ref().unwrap().flush().await;
+        let response: Value = client
+            .get(format!(
+                "{}/admin/v1/usage?request_id={id}",
+                gateway.control
+            ))
+            .bearer_auth(ADMIN_TOKEN)
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        if response["data"][0]["request_id"] == id {
+            assert_eq!(response["data"][0]["status"], "499");
+            assert_eq!(response["data"].as_array().unwrap().len(), 1);
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    panic!("missing usage after cancellation");
 }

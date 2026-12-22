@@ -135,7 +135,7 @@ python3 benchmarks/concurrency.py --candidate target/release/kalgateway \
 The full default sweep uses 1, 8, 16, 32, 64, 128, 256, 512 and 1,024 clients, five
 alternating pairs and 30 seconds per sample. Pass `--levels 1 8 64 256 --seconds 3 --repeats 3`
 for a short check. Choose workloads with `--workloads large budget limits journal guardrail`.
-Use `--workloads stream --delay-ms 8` for the delayed stream fixture. Large client counts
+See the [streaming fixture](#streaming-and-buffered-control) for timed content. Large client counts
 need enough file descriptors for both sides of the proxy and sufficient free ephemeral
 ports. Add `--cooldown 3` or increase the interval on a host with many sockets in TIME_WAIT.
 
@@ -215,3 +215,31 @@ and without `--internal`, keeping all other settings constant. An internal clien
 shares Docker CPU time and bypasses host port forwarding. These results are
 separate from the [published sweep](../benchmarks_results.md#short-concurrency-sweep),
 which includes load process creation and teardown.
+
+## Streaming and buffered control
+
+Save the release binary built from tag v0.1.0 as `target/perf/baseline`.
+Use the same Rust toolchain, console bundle and machine for both builds.
+The fixture is local and uses no provider keys. Run each command separately
+on an idle host. The client sends three warm-ups per connection before the
+timed interval and drains outstanding requests at the end.
+
+```bash
+mkdir -p target/perf
+cargo build --release --locked -p kalgateway-server --bin kalgateway --example concurrency
+python3 benchmarks/concurrency.py --candidate target/release/kalgateway \
+  --workloads stream --direct --levels 8 64 256 --seconds 5 --repeats 3 \
+  --chunks 32 --first-chunk-ms 40 --chunk-delay-ms 10 --output target/perf/ttft.json
+python3 benchmarks/concurrency.py --baseline target/perf/baseline --candidate target/release/kalgateway \
+  --levels 8 64 256 --seconds 4 --repeats 3 --output target/perf/buffered.json
+python3 benchmarks/startup.py --baseline target/perf/baseline --candidate target/release/kalgateway \
+  --output target/perf/startup.json
+python3 benchmarks/streaming_report.py --check
+```
+
+The last command verifies the checked-in [results](../benchmarks_results.md#streaming-time-to-first-content).
+To publish a replacement, review all three local files, copy them together to
+`benchmarks/streaming/`, run `python3 benchmarks/streaming_report.py` and update the
+hardware and interpretation. Rows with incomplete streams, refusals or lost events
+fail validation. TTFT excludes empty deltas and heartbeats. Completion requires the
+expected number of chunks, usage, the done marker and EOF.

@@ -950,17 +950,18 @@ impl KalStore for LibsqlStore {
     }
 
     async fn usage_events(&self, limit: u32) -> Result<Vec<UsageEvent>> {
-        let rows = self
-            .session
-            .query(
-                "SELECT id, at, request_id, api_key_id, model_id, provider, upstream_model, \
-                        input_tokens, output_tokens, cached_tokens, cost_micros, status, \
-                        latency_ms, error \
-                 FROM usage_events ORDER BY at DESC, id DESC LIMIT ?1",
-                args![i64::from(limit.clamp(1, 10_000))],
-            )
-            .await?;
+        self.usage_by_request("", limit).await
+    }
 
+    async fn usage_by_request(&self, request_id: &str, limit: u32) -> Result<Vec<UsageEvent>> {
+        let mut sql = String::from("SELECT id, at, request_id, api_key_id, model_id, provider, upstream_model, input_tokens, output_tokens, cached_tokens, cost_micros, status, latency_ms, error FROM usage_events");
+        let mut args = args![i64::from(limit.clamp(1, 10_000))];
+        if !request_id.is_empty() {
+            sql.push_str(" WHERE request_id = ?2");
+            args.push(Value::Text(request_id.to_owned()));
+        }
+        sql.push_str(" ORDER BY at DESC, id DESC LIMIT ?1");
+        let rows = self.session.query(&sql, args).await?;
         let mut events = Vec::with_capacity(rows.len());
         for row in rows {
             events.push(UsageEvent {

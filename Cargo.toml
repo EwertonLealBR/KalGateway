@@ -19,26 +19,26 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 authors = ["Kashi KS"]
 
 [workspace.dependencies]
-kalgateway-core = { path = "crates/kalgateway-core", version = "0.1.0" }
-kalgateway-store = { path = "crates/kalgateway-store", version = "0.1.0" }
-kalgateway-obs = { path = "crates/kalgateway-obs", version = "0.1.0" }
-kalgateway-crypto = { path = "crates/kalgateway-crypto", version = "0.1.0" }
-kalgateway-runtime = { path = "crates/kalgateway-runtime", version = "0.1.0" }
-kalgateway-router = { path = "crates/kalgateway-router", version = "0.1.0" }
-kalgateway-usage = { path = "crates/kalgateway-usage", version = "0.1.0" }
-kalgateway-limits = { path = "crates/kalgateway-limits", version = "0.1.0" }
-kalgateway-guard = { path = "crates/kalgateway-guard", version = "0.1.0" }
-kalgateway-plugins = { path = "crates/kalgateway-plugins", version = "0.1.0" }
-kalgateway-cache = { path = "crates/kalgateway-cache", version = "0.1.0" }
-kalgateway-provider = { path = "crates/kalgateway-provider", version = "0.1.0" }
-kalgateway-proxy = { path = "crates/kalgateway-proxy", version = "0.1.0" }
-kalgateway-admin = { path = "crates/kalgateway-admin", version = "0.1.0" }
+kalgateway-core = { path = "crates/kalgateway-core", version = "0.2.0" }
+kalgateway-store = { path = "crates/kalgateway-store", version = "0.2.0" }
+kalgateway-obs = { path = "crates/kalgateway-obs", version = "0.2.0" }
+kalgateway-crypto = { path = "crates/kalgateway-crypto", version = "0.2.0" }
+kalgateway-runtime = { path = "crates/kalgateway-runtime", version = "0.2.0" }
+kalgateway-router = { path = "crates/kalgateway-router", version = "0.2.0" }
+kalgateway-usage = { path = "crates/kalgateway-usage", version = "0.2.0" }
+kalgateway-limits = { path = "crates/kalgateway-limits", version = "0.2.0" }
+kalgateway-guard = { path = "crates/kalgateway-guard", version = "0.2.0" }
+kalgateway-plugins = { path = "crates/kalgateway-plugins", version = "0.2.0" }
+kalgateway-cache = { path = "crates/kalgateway-cache", version = "0.2.0" }
+kalgateway-provider = { path = "crates/kalgateway-provider", version = "0.2.0" }
+kalgateway-proxy = { path = "crates/kalgateway-proxy", version = "0.2.0" }
+kalgateway-admin = { path = "crates/kalgateway-admin", version = "0.2.0" }
 
 aes-gcm = "0.10"
 anyhow = "1"

@@ -4,6 +4,7 @@ import { getStatus, type Status, getToken, setToken, UNAUTHORIZED_EVENT } from "
 import { KIND_PAGES } from "./kinds";
 import { Budgets } from "./pages/Budgets";
 import { CallerKeys } from "./pages/CallerKeys";
+import { Playground } from "./pages/Playground";
 import { Overview } from "./pages/Overview";
 import { ProviderKeys } from "./pages/ProviderKeys";
 import { Resources } from "./pages/Resources";
@@ -16,6 +17,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { id: "overview", label: "Overview" },
+  { id: "playground", label: "Playground" },
   { id: "models", label: "Models" },
   { id: "provider-keys", label: "Provider keys" },
   { id: "caller-keys", label: "Caller keys" },
@@ -31,6 +33,7 @@ const NAV: NavItem[] = [
 
 const icons: Record<string, string> = {
   overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  playground: "M4 3h16v15H9l-5 4zM10 7v7l5-3.5z",
   models: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10",
   "provider-keys": "M9 11a5 5 0 1 1 4 4l-6 6H3v-4zM16 8h.1",
   "caller-keys": "M3 20v-1a6 6 0 0 1 12 0v1M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 12l2 2 4-5",
@@ -57,6 +60,7 @@ export function App() {
   const [token, setTokenState] = useState<string | null>(() => getToken());
   const [page, setPage] = useState<string>(() => pageFromHash());
   const [theme, setTheme] = useState<"light" | "dark">(storedTheme);
+  const [empty, setEmpty] = useState(false);
   const [identity, setIdentity] = useState<Status["identity"] | null>(null);
   useEffect(() => {
     let current = true;
@@ -64,7 +68,10 @@ export function App() {
     if (token)
       void getStatus()
         .then((status) => {
-          if (current) setIdentity(status.identity);
+          if (current) {
+            setIdentity(status.identity);
+            setEmpty(status.runtime.models === 0 && !localStorage.getItem("kalgateway.setupSkipped"));
+          }
         })
         .catch(() => {
           /* The status view reports connectivity errors. */
@@ -186,9 +193,20 @@ export function App() {
             {page !== "overview" && readOnly && " · Read only"}
           </div>
         )}
+        {page === "overview" && empty && identity?.role === "admin" && (
+          <div className="card card-head">
+            <a href="#/playground" onClick={() => setEmpty(false)}>Connect your first model in Playground →</a>
+            <button className="button" onClick={() => {
+              localStorage.setItem("kalgateway.setupSkipped", "1");
+              setEmpty(false);
+            }}>Skip setup</button>
+          </div>
+        )}
         {page === "overview" && <Overview />}
         {page !== "overview" && (
           <fieldset className="access-panel" disabled={readOnly}>
+            {page === "playground" && !readOnly && <Playground />}
+            {page === "playground" && readOnly && <p>Only administrators can open the playground and set up models.</p>}
             {page === "provider-keys" && <ProviderKeys />}
             {page === "budgets" && <Budgets />}
             {page === "caller-keys" && <CallerKeys />}

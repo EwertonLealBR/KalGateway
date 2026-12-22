@@ -882,15 +882,26 @@ async fn list_daily(
     Ok(Json(json!({"data":data})))
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EventQuery {
+    #[serde(default = "default_limit")]
+    limit: u32,
+    request_id: Option<String>,
+}
+
 async fn list_usage(
     State(state): State<Arc<AdminState>>,
     headers: HeaderMap,
-    Query(query): Query<UsageQuery>,
+    Query(query): Query<EventQuery>,
 ) -> Result<Json<Value>, AdminError> {
     authorize(&headers, &state)?;
     let events = state
         .store
-        .usage_events(query.limit.clamp(1, 1000))
+        .usage_by_request(
+            query.request_id.as_deref().unwrap_or_default(),
+            query.limit.clamp(1, 1000),
+        )
         .await
         .map_err(AdminError::from_store)?;
     let data: Vec<Value> = events

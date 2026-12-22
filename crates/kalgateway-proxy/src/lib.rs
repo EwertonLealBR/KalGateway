@@ -31,7 +31,7 @@ use kalgateway_plugins::{Outcome, MAX_TEXT_BYTES};
 use kalgateway_provider::{adapter_for, Endpoint, Target, UpstreamBody, UpstreamError};
 use kalgateway_router::{is_retryable, Router as TargetRouter};
 use kalgateway_runtime::{CachePolicy, CallerKey, GuardrailPolicy, Runtime, RuntimeHandle};
-use kalgateway_usage::{tap_usage_async as tap_usage, TokenUsage, UsageEvent, UsageRecorder};
+use kalgateway_usage::{tap_with_cancellation as tap_usage, TokenUsage, UsageEvent, UsageRecorder};
 use serde_json::{json, Value};
 use tracing::Instrument;
 
@@ -83,6 +83,15 @@ impl ProxyState {
 
 pub fn router(state: Arc<ProxyState>) -> Router {
     router_with_body_limit(state, MAX_BODY_BYTES)
+}
+
+/// Only expose the caller-authenticated playground endpoints on the console origin.
+pub fn playground_router(state: Arc<ProxyState>, max_bytes: usize) -> Router {
+    Router::new()
+        .route("/v1/chat/completions", post(chat_completions))
+        .route("/v1/models", get(models))
+        .layer(DefaultBodyLimit::max(max_bytes))
+        .with_state(state)
 }
 
 pub fn router_with_body_limit(state: Arc<ProxyState>, max_bytes: usize) -> Router {
@@ -568,7 +577,11 @@ async fn forward_inner(
         state, &runtime, &context, endpoint, shape, label, payload, stream, wire,
     )
     .await?;
-    respond(state, answer, &attempt, &context, plan).await
+    let mut response = respond(state, answer, &attempt, &context, plan).await?;
+    if let Ok(id) = HeaderValue::from_str(&context.request_id) {
+        response.headers_mut().insert("x-kalgateway-request-id", id);
+    }
+    Ok(response)
 }
 
 /// Try targets in order until one answers with something the client can use.
@@ -1324,20 +1337,28 @@ fn finisher(
     attempt: &Attempt,
     context: &RequestContext,
     status: u16,
-) -> impl FnOnce(Option<TokenUsage>) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>
+) -> impl FnOnce(
+    Option<TokenUsage>,
+    bool,
+) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>
        + Send
        + 'static {
     let metrics = state.metrics.clone();
     let limiter = state.limiter.clone();
     let usage = state.usage.clone();
-    let attempt = attempt.clone();
+    let mut attempt = attempt.clone();
     let context = context.clone();
     let status = status.to_string();
-    move |tokens| {
+    move |tokens, cancelled| {
+        // Release capacity immediately, even if the usage writer is busy.
+        attempt.lease.take();
+        attempt.permit.take();
         Box::pin(async move {
             add_shared_tokens(&context, tokens).await;
-            if let Some(hold) = attempt.reservation.clone() {
-                hold.settle(tokens).await;
+            if !cancelled {
+                if let Some(hold) = &attempt.reservation {
+                    hold.settle(tokens).await;
+                }
             }
             record_parts(
                 &metrics,
@@ -1345,7 +1366,7 @@ fn finisher(
                 usage.as_deref(),
                 &attempt,
                 &context,
-                &status,
+                if cancelled { "499" } else { &status },
                 tokens,
                 None,
             )

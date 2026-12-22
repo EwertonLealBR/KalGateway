@@ -33,6 +33,7 @@ connect a model, back up credentials or change ports.
 
 | Where you run it | Start here |
 |---|---|
+| Standalone binary | [Installation and rollback](docs/binaries.md) · [Release assets](https://github.com/Kalmantic/KalGateway/releases) |
 | Developer workstation | [Build from source and send your first request](docs/quickstart.md) |
 | Home server, factory or IoT site | [Start the single-node Docker stack](docs/edge.md#first-start) |
 | Shared service | [Run two gateways behind TLS](docs/deployment-tests.md#the-compose-file-as-a-deployment) |
@@ -98,13 +99,13 @@ In a separate [test against an earlier KalGateway build](benchmarks_results.md#n
 p99. Median latency rose 14.4%. Without a provider cap, throughput fell 3.2%
 and p99 rose 5.8%.
 
-[Detailed results and limitations](benchmarks_results.md) · [Synchronized bursts](benchmarks_results.md#burst-and-queue-follow-up) · [Reproduce the measurements](benchmarks/README.md)
+[Streaming time to first content](benchmarks_results.md#streaming-time-to-first-content) · [Detailed results and limitations](benchmarks_results.md) · [Synchronized bursts](benchmarks_results.md#burst-and-queue-follow-up) · [Reproduce the measurements](benchmarks/README.md)
 
 ## Contributing
 
-Read the [architecture](docs/architecture.md) and [extension guide](docs/extending.md).
-Run the [development checks](docs/architecture.md#build-and-tests) and
-[container and deployment tests](docs/deployment-tests.md#running-it).
+[Contributor guide](CONTRIBUTING.md) · [Report a bug](.github/ISSUE_TEMPLATE/bug.md) ·
+[Suggest a feature](.github/ISSUE_TEMPLATE/feature.md) · [Pull request checklist](.github/pull_request_template.md) ·
+[Report a vulnerability privately](https://github.com/Kalmantic/KalGateway/security/advisories/new)
 
 ## License
 

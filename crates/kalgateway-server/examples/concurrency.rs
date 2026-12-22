@@ -4,7 +4,12 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{ensure, Result};
-use axum::{body::Bytes, http::header, routing::post, Router};
+use axum::{
+    body::{Body, Bytes},
+    http::header,
+    routing::post,
+    Router,
+};
 use clap::{Parser, Subcommand};
 use serde_json::json;
 use tokio::sync::watch;
@@ -20,6 +25,12 @@ enum Mode {
     Upstream {
         #[arg(long, default_value_t = 0)]
         delay_ms: u64,
+        #[arg(long, default_value_t = 32)]
+        chunks: usize,
+        #[arg(long, default_value_t = 40)]
+        first_chunk_ms: u64,
+        #[arg(long, default_value_t = 10)]
+        chunk_delay_ms: u64,
     },
     Load {
         url: String,
@@ -27,16 +38,90 @@ enum Mode {
         seconds: u64,
         #[arg(long, default_value = "chat")]
         workload: String,
+        #[arg(long, default_value_t = 32)]
+        chunks: usize,
     },
 }
 
 const ANSWER: &str = r#"{"id":"bench","model":"local","choices":[{"message":{"role":"assistant","content":"ok"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}"#;
-const SSE: &str = "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n";
+const PRELUDE: &str =
+    ": heartbeat\n\ndata: {\"choices\":[{\"delta\":{\"role\":\"assistant\"}}]}\n\n";
+const CONTENT: &str = "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\n";
+const END: &str = "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n";
+
+fn fixture(chunks: usize, first: u64, gap: u64) -> Body {
+    Body::from_stream(futures_util::stream::unfold(0, move |i| async move {
+        if i > chunks + 1 {
+            return None;
+        }
+        let event = if i == 0 {
+            PRELUDE
+        } else if i == chunks + 1 {
+            END
+        } else {
+            tokio::time::sleep(Duration::from_millis(if i == 1 { first } else { gap })).await;
+            CONTENT
+        };
+        Some((
+            Ok::<_, std::convert::Infallible>(Bytes::from_static(event.as_bytes())),
+            i + 1,
+        ))
+    }))
+}
+
+// This is a closed fixture. Verify the full answer as well as the timestamp,
+// so a partial response can never improve the reported percentiles.
+#[derive(Default)]
+struct StreamSample {
+    pending: Vec<u8>,
+    first: Option<u64>,
+    chunks: usize,
+    done: bool,
+    usage: bool,
+}
+impl StreamSample {
+    fn push(&mut self, bytes: &[u8], elapsed: u64) -> Result<()> {
+        self.pending.extend_from_slice(bytes);
+        while let Some(end) = self.pending.iter().position(|b| *b == b'\n') {
+            let line = self.pending.drain(..=end).collect::<Vec<_>>();
+            let Some(data) = std::str::from_utf8(&line)?.strip_prefix("data:") else {
+                continue;
+            };
+            ensure!(!self.done);
+            if data.trim() == "[DONE]" {
+                self.done = true;
+                continue;
+            }
+            let v: serde_json::Value = serde_json::from_str(data)?;
+            if v["usage"]["completion_tokens"] == 5 {
+                self.usage = true;
+            }
+            if let Some(content) = v["choices"][0]["delta"]["content"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+            {
+                ensure!(content == "ok");
+                self.first.get_or_insert(elapsed);
+                self.chunks += 1;
+            }
+        }
+        ensure!(self.pending.len() < 65536);
+        Ok(())
+    }
+    fn finish(self, expected: usize) -> Result<u64> {
+        ensure!(
+            self.pending.is_empty() && self.done && self.usage && self.chunks == expected,
+            "incomplete SSE fixture"
+        );
+        self.first.ok_or_else(|| anyhow::anyhow!("no content"))
+    }
+}
 fn large() -> Bytes {
     Bytes::from(ANSWER.replace("\"ok\"", &format!("\"{}\"", "x".repeat(262144))))
 }
 
-async fn upstream(delay_ms: u64) -> Result<()> {
+async fn upstream(delay_ms: u64, chunks: usize, first: u64, gap: u64) -> Result<()> {
+    ensure!((1..=10000).contains(&chunks));
     let tcp = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
     println!("{}", tcp.local_addr()?);
     let large = large();
@@ -50,11 +135,11 @@ async fn upstream(delay_ms: u64) -> Result<()> {
                 }
                 let body = std::str::from_utf8(&body).unwrap_or_default();
                 let (mime, data) = if body.contains("\"stream\":true") {
-                    ("text/event-stream", Bytes::from_static(SSE.as_bytes()))
+                    ("text/event-stream", fixture(chunks, first, gap))
                 } else if body.contains("large-answer") {
-                    ("application/json", large)
+                    ("application/json", Body::from(large))
                 } else {
-                    ("application/json", Bytes::from_static(ANSWER.as_bytes()))
+                    ("application/json", Body::from(ANSWER))
                 };
                 ([(header::CONTENT_TYPE, mime)], data)
             }
@@ -67,16 +152,24 @@ async fn upstream(delay_ms: u64) -> Result<()> {
 #[derive(Default)]
 struct Stats {
     times: Vec<u64>,
+    ttft: Vec<u64>,
     refused: usize,
     errors: usize,
 }
 
-async fn load(url: String, workers: usize, seconds: u64, workload: String) -> Result<()> {
+async fn load(
+    url: String,
+    workers: usize,
+    seconds: u64,
+    workload: String,
+    chunks: usize,
+) -> Result<()> {
     ensure!(workers > 0 && seconds > 0);
     let key = std::env::var("BENCH_CALLER_KEY").unwrap_or_default();
+    let streaming = workload == "stream";
     let (prompt, expected) = match workload.as_str() {
         "large" => ("large-answer", large()),
-        "stream" => ("hi", Bytes::from_static(SSE.as_bytes())),
+        "stream" => ("hi", Bytes::new()),
         "chat" | "budget" | "limits" | "journal" | "guardrail" => {
             ("hi", Bytes::from_static(ANSWER.as_bytes()))
         }
@@ -109,15 +202,28 @@ async fn load(url: String, workers: usize, seconds: u64, workload: String) -> Re
             .body(body.clone())
             .build()?;
         tasks.spawn(async move {
-            let once = || async {
-                let r = client.execute(req.try_clone().unwrap()).await?;
-                let status = r.status().as_u16();
-                let answer = r.bytes().await?;
-                Ok::<_, reqwest::Error>((status, answer == *expected))
+            let once = |started: Instant| {
+                let (client, req, expected) = (&client, &req, &expected);
+                async move {
+                    let mut r = client.execute(req.try_clone().unwrap()).await?;
+                    let status = r.status().as_u16();
+                    let mut ttft = None;
+                    let matched = if streaming && status == 200 {
+                        let mut sample = StreamSample::default();
+                        while let Some(chunk) = r.chunk().await? {
+                            sample.push(&chunk, started.elapsed().as_micros() as u64)?;
+                        }
+                        ttft = Some(sample.finish(chunks)?);
+                        true
+                    } else {
+                        r.bytes().await? == **expected
+                    };
+                    Ok::<_, anyhow::Error>((status, matched, ttft))
+                }
             };
             let slot = warmup.acquire().await?;
             for _ in 0..3 {
-                let (status, matched) = once().await?;
+                let (status, matched, _) = once(Instant::now()).await?;
                 ensure!(
                     status == 200 && matched,
                     "warm-up failed (HTTP {status}, expected body: {matched})"
@@ -134,9 +240,14 @@ async fn load(url: String, workers: usize, seconds: u64, workload: String) -> Re
                 if before >= end {
                     break;
                 }
-                match once().await {
-                    Ok((200, true)) => stats.times.push(before.elapsed().as_micros() as u64),
-                    Ok((429 | 503, _)) => stats.refused += 1,
+                match once(before).await {
+                    Ok((200, true, ttft)) => {
+                        stats.times.push(before.elapsed().as_micros() as u64);
+                        if let Some(t) = ttft {
+                            stats.ttft.push(t);
+                        }
+                    }
+                    Ok((429 | 503, _, _)) => stats.refused += 1,
                     _ => stats.errors += 1,
                 }
             }
@@ -158,6 +269,7 @@ async fn load(url: String, workers: usize, seconds: u64, workload: String) -> Re
     while let Some(task) = tasks.join_next().await {
         let stats = task??;
         total.times.extend(stats.times);
+        total.ttft.extend(stats.ttft);
         total.refused += stats.refused;
         total.errors += stats.errors;
     }
@@ -166,24 +278,62 @@ async fn load(url: String, workers: usize, seconds: u64, workload: String) -> Re
     let n = total.times.len();
     ensure!(n > 0, "no correct responses");
     let p = |rank: usize| total.times[(n * rank).div_ceil(1000) - 1];
-    println!(
-        "{}",
-        json!({"workers":workers,"elapsed_s":elapsed,"ok":n,"rps":n as f64/elapsed,
+    let mut result = json!({"workers":workers,"elapsed_s":elapsed,"ok":n,"rps":n as f64/elapsed,
         "refused":total.refused,"errors":total.errors,"p50_us":p(500),"p95_us":p(950),
-        "p99_us":p(990),"p999_us":p(999),"max_us":p(1000)})
-    );
+        "p99_us":p(990),"p999_us":p(999),"max_us":p(1000)});
+    if streaming {
+        ensure!(total.ttft.len() == n);
+        total.ttft.sort_unstable();
+        for rank in [50, 95, 99] {
+            result[format!("ttft_p{rank}_us")] = json!(total.ttft[(n * rank).div_ceil(100) - 1]);
+        }
+        result["failed"] = json!(total.errors + total.refused);
+    }
+    println!("{result}");
     Ok(())
 }
 
 #[tokio::main(worker_threads = 4)]
 async fn main() -> Result<()> {
     match Cli::parse().mode {
-        Mode::Upstream { delay_ms } => upstream(delay_ms).await,
+        Mode::Upstream {
+            delay_ms,
+            chunks,
+            first_chunk_ms,
+            chunk_delay_ms,
+        } => upstream(delay_ms, chunks, first_chunk_ms, chunk_delay_ms).await,
         Mode::Load {
             url,
             workers,
             seconds,
             workload,
-        } => load(url, workers, seconds, workload).await,
+            chunks,
+        } => load(url, workers, seconds, workload, chunks).await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn only_content_sets_first_and_truncated_streams_fail() {
+        let mut sample = StreamSample::default();
+        sample.push(PRELUDE.as_bytes(), 2).unwrap();
+        assert_eq!(sample.first, None);
+        sample.push(&CONTENT.as_bytes()[..12], 4).unwrap();
+        assert_eq!(sample.first, None);
+        sample.push(&CONTENT.as_bytes()[12..], 800).unwrap();
+        sample.push(CONTENT.as_bytes(), 1200).unwrap();
+        sample.push(END.as_bytes(), 1210).unwrap();
+        assert_eq!(sample.finish(2).unwrap(), 800);
+        for incomplete in [
+            PRELUDE.to_string(),
+            format!("{PRELUDE}{CONTENT}"),
+            format!("{PRELUDE}{END}"),
+        ] {
+            let mut sample = StreamSample::default();
+            sample.push(incomplete.as_bytes(), 30).unwrap();
+            assert!(sample.finish(1).is_err());
+        }
     }
 }
