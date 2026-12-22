@@ -122,11 +122,16 @@ Every configuration write bumps the revision and appends one entry. `since` defa
 
 ```http
 GET /admin/v1/usage?limit=100
+GET /admin/v1/usage?request_id=<request-id>&limit=1
 ```
 
 Returns the most recent events, newest first, with `id`, `at`, `request_id`, `api_key_id`, `model`,
 `provider`, `upstream_model`, `input_tokens`, `output_tokens`, `cached_tokens`, `cost_micros`,
 `status`, `latency_ms` and `error`. `limit` defaults to 100 and is clamped to 1000.
+
+Use the optional `request_id` filter to look up a single chat call by its
+`x-kalgateway-request-id` response header. Usage is written asynchronously.
+A disconnected streaming client can produce a usage event with status `499`.
 
 ## Console endpoints
 

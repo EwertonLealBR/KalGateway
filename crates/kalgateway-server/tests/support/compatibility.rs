@@ -423,3 +423,42 @@ fn usage_formats_include_thinking_and_split_stream_counts() {
         assert_eq!((usage.input, usage.output), (3, 6));
     }
 }
+
+#[tokio::test]
+async fn playground_enforces_model_scope_budget_and_timeouts() {
+    let h = harness_with_config(serde_yaml_ng::from_str("read_timeout_ms: 100").unwrap()).await;
+    let client = reqwest::Client::new();
+    let url = format!("{}/console-api/v1/chat/completions", h.control);
+    let scoped = || client.post(&url).bearer_auth(&h.caller_key);
+    let denied = scoped()
+        .json(&json!({"model":"beta","messages":[]}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(denied.status(), StatusCode::FORBIDDEN);
+    provision(&h, "openai", "metered", &format!("{}/v1", h.upstream_url)).await;
+    let key = caller(&h, "test-budget").await;
+    admin_post(&client, &h, "/admin/v1/resources/budget",
+        json!({"name":"limited","spec":{"scope":"agent","caller_key_ids":[key["id"]],"daily_micros":1}})).await;
+    poll_once(&h.state).await;
+    let over = client
+        .post(&url)
+        .bearer_auth(key["key"].as_str().unwrap())
+        .json(&json!({"model":"metered","messages":[],"stream":true,"max_tokens":2}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(over.status(), StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(
+        over.json::<Value>().await.unwrap()["error"]["code"],
+        "budget_exceeded"
+    );
+    assert!(h.upstream.seen.lock().unwrap().is_empty());
+    let timeout = scoped()
+        .json(&json!({"model":"alpha","stall":true}))
+        .timeout(std::time::Duration::from_secs(3))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(timeout.status(), StatusCode::BAD_GATEWAY);
+}

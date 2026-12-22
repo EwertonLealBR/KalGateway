@@ -69,8 +69,26 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  downloaded-binaries:
     needs: build
+    strategy:
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+          - {runner: macos-15, arch: mac}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: package-${{ matrix.arch }}
+          path: packages
+      - name: Verify downloaded archive on a clean native runner without Docker
+        run: python3 scripts/binary-smoke.py packages/*.tar.gz
+
+  publish:
+    needs: downloaded-binaries
     runs-on: ubuntu-24.04
     environment: release
     permissions:

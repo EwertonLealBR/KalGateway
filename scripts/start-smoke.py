@@ -9,6 +9,7 @@ import secrets
 import socket
 import subprocess
 import tempfile
+import time
 
 SCRIPT = Path(__file__).with_name("start.sh").read_bytes()
 
@@ -56,6 +57,20 @@ def main(home):
         finally:
             conn.close()
 
+    def request(port, path, token, payload=None):
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+            conn.request("POST" if payload else "GET", path,
+                         body=json.dumps(payload) if payload else None, headers=headers)
+            response = conn.getresponse()
+            require(200 <= response.status < 300, f"{path} returned {response.status}")
+            return json.load(response)
+        finally:
+            conn.close()
+
+    network = name + "-network"
+    mock = name + "-model"
     try:
         launch()
         require(keys.stat().st_mode & 0o777 == 0o600, "unsafe file permissions")
@@ -63,6 +78,33 @@ def main(home):
         token = dict(line.split("=", 1) for line in keys.read_text().splitlines())["KALGATEWAY_ADMIN_TOKEN"]
         status()
         status(token)
+        docker("network", "create", network)
+        docker("network", "connect", network, name)
+        fixture = Path(__file__).resolve().parent / "smoke" / "upstreams.py"
+        docker("run", "-d", "--name", mock, "--network", network,
+               "-v", f"{fixture}:/upstream.py:ro", "python:3.13-slim", "python3", "/upstream.py")
+        request(control, "/admin/v1/provider-keys", token, {
+            "name": "demo", "provider": "openai_compatible", "base_url": f"http://{mock}:8000/v1",
+            "api_key": "fixture-only"})
+        request(control, "/admin/v1/resources/model", token, {
+            "name": "my-model", "spec": {"provider_key": "demo", "upstream_model": "gpt-4o-mini"}})
+        caller = request(control, "/admin/v1/api-keys", token, {
+            "name": "app", "allowed_models": ["my-model"]})["key"]
+        for _ in range(100):
+            if request(control, "/admin/v1/status", token)["runtime"]["caller_keys"]:
+                break
+            time.sleep(.1)
+        answer = request(proxy, "/v1/chat/completions", caller, {
+            "model": "my-model", "messages": [{"role": "user", "content": "Hello"}]})
+        require(answer["choices"][0]["message"]["content"] == "hello from the stand-in", "wrong answer")
+        for _ in range(100):
+            events = request(control, "/admin/v1/usage?limit=1", token)["data"]
+            if events and events[0]["model"] == "my-model":
+                break
+            time.sleep(.1)
+        else:
+            raise SystemExit("missing usage event")
+        print("PASS quickstart scoped request and visible usage")
         container = docker("inspect", "-f", "{{.Id}}", name)
         launch()
         docker("stop", name)
@@ -77,9 +119,12 @@ def main(home):
         keys.write_bytes(original)
         launch()
         status(token)
+        require(request(control, "/admin/v1/usage?limit=1", token)["data"] == events, "usage lost")
         print("PASS fresh start, repeat, restart, credential protection and recreation")
     finally:
         docker("rm", "-f", name, check=False)
+        docker("rm", "-f", mock, check=False)
+        docker("network", "rm", network, check=False)
         docker("volume", "rm", name + "-data", check=False)
         docker("image", "rm", name + ":local", check=False)
 
