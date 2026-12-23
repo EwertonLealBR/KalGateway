@@ -315,6 +315,40 @@ async fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crlf_first_content_time_survives_every_byte_split() -> Result<()> {
+        let empty = "data: {\"choices\":[{\"delta\":{\"content\":\"\"}}]}\n\n";
+        let prefix = format!("{PRELUDE}{empty}{CONTENT}").replace('\n', "\r\n");
+        // StreamSample consumes a data line on LF, before the blank line.
+        let first_line_end = prefix.strip_suffix("\r\n").unwrap().len();
+        let wire = prefix + &format!("{CONTENT}{END}").replace('\n', "\r\n");
+        for split in 0..=wire.len() {
+            let (head, tail) = wire.as_bytes().split_at(split);
+            let mut sample = StreamSample::default();
+            sample.push(head, 10)?;
+            let first = (split >= first_line_end).then_some(10);
+            assert_eq!(sample.first, first, "after {split} bytes");
+            sample.push(tail, 20)?;
+            assert_eq!(sample.finish(2)?, first.unwrap_or(20), "split at {split}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn partial_final_line_invalidates_a_crlf_sample() -> Result<()> {
+        let wire = format!("{CONTENT}{END}").replace('\n', "\r\n");
+        // A partial [DONE] leaves the stream open. A trailing fragment
+        // must also fail even when the content, usage and [DONE] are present.
+        let trailing = format!("{wire}data: {{");
+        for incomplete in [wire.strip_suffix("]\r\n\r\n").unwrap(), &trailing] {
+            let mut sample = StreamSample::default();
+            sample.push(incomplete.as_bytes(), 10)?;
+            assert!(sample.finish(1).is_err());
+        }
+        Ok(())
+    }
+
     #[test]
     fn only_content_sets_first_and_truncated_streams_fail() {
         let mut sample = StreamSample::default();
